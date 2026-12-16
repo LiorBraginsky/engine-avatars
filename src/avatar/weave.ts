@@ -107,11 +107,11 @@ export function weaveKit(uniforms: Uniforms): Kit {
   return {
     scene, camera: new Camera(), radius: [0.78, 0.64],
     prepare(_detail, px) {
-      const each = Math.round(Math.min(20, 6 + px * 0.028));
+      const each = Math.round(Math.min(36, 12 + px * 0.052));
       let g = sizes.get(each);
       if (g === undefined) sizes.set(each, (g = lines(each)));
       pieces.geometry = g;
-      uMote.value = Math.max(1.3, 0.9 + px * 0.006);
+      uMote.value = Math.max(1.15, 0.85 + px * 0.0036);
     },
     dispose() {
       cover.dispose();

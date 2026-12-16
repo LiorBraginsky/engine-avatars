@@ -17,9 +17,10 @@ interface Settings {
   reduced: boolean;
 }
 
-const KEY = "engine-avatars";
+/** Rename to make everyone start from DEFAULTS again, e.g. when the focus of the work moves. */
+const KEY = "engine-avatars:weave";
 const DEFAULTS: Settings = {
-  view: "both", orb: "swarm", state: "idle", mood: "neutral", intensity: 0.8, level: 0, source: "manual",
+  view: "orb", orb: "weave", state: "idle", mood: "neutral", intensity: 0.8, level: 0, source: "manual",
   theme: matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark",
   reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
 };
@@ -27,6 +28,8 @@ const VIEWS = ["both", "orb", "states", "moods"] as const satisfies readonly Vie
 /** The two sizes the orb is designed for. */
 const LARGE = 140;
 const SMALL = 76;
+/** Bigger than it will ever ship, to judge the detail. */
+const CLOSE_UP = 340;
 
 /** Settings survive every hot reload, so an edit shows up in the state being looked at. */
 const s: Settings = load();
@@ -43,7 +46,7 @@ let placed: Placed[] = [];
 function load(): Settings {
   try {
     const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "{}") as Partial<Settings>;
-    return { ...DEFAULTS, ...saved, source: saved.source === "voice" ? "voice" : "manual", view: VIEWS.find((v) => v === saved.view) ?? "both" };
+    return { ...DEFAULTS, ...saved, source: saved.source === "voice" ? "voice" : "manual", view: VIEWS.find((v) => v === saved.view) ?? "orb" };
   } catch {
     return { ...DEFAULTS };
   }
@@ -78,11 +81,10 @@ function bothView(): HTMLElement {
 
 function orbView(): HTMLElement {
   return el("main", { class: "orbs" },
+    orb(CLOSE_UP),
     el("div", { class: "pair" },
       el("figure", {}, orb(LARGE), el("figcaption", { text: `${LARGE} px` })),
-      el("figure", {}, orb(SMALL), el("figcaption", { text: `${SMALL} px` }))),
-    el("div", { class: "pair small" },
-      ...[32, 22].map((px) => el("figure", {}, orb(px), el("figcaption", { text: `${px} px` })))));
+      el("figure", {}, orb(SMALL), el("figcaption", { text: `${SMALL} px` }))));
 }
 
 function statesView(): HTMLElement {

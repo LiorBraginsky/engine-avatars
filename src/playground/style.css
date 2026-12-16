@@ -17,9 +17,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 figure { margin: 0; display: grid; justify-items: center; align-content: end; gap: 10px; }
 figcaption { color: var(--dim); font-size: 12px; }
 
-.orbs { align-content: center; gap: 48px; }
+.orbs { grid-template-columns: auto auto; place-content: center; gap: 24px 72px; }
+.orbs .pair { flex-direction: column; gap: 28px; }
 .pair { display: flex; align-items: center; justify-content: center; gap: 72px; }
-.small { gap: 40px; }
 .both { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-content: center; gap: 40px 16px; }
 .both button { display: grid; justify-items: center; gap: 8px; }
 .both .pair { gap: 28px; margin-bottom: 12px; }
@@ -50,5 +50,7 @@ footer { position: sticky; bottom: 0; background: var(--panel); border-top: 1px 
 }
 @media (max-width: 600px) {
   .pair { gap: 32px; }
+  .orbs { grid-template-columns: auto; }
+  .orbs .pair { flex-direction: row; }
   footer { position: static; }
 }
