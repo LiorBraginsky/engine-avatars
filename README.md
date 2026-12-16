@@ -5,13 +5,14 @@ assistant is doing and how it feels, from a 22 px icon up. Built with Three.js a
 
 ![Two orbs in six states](docs/states.png)
 
-There are two orbs, designed for 76 and 140 px:
+There are three orbs, designed for 76 and 140 px:
 
 - **Swarm**: thousands of pieces that change what they are. Dots at rest, waves for a voice, dashes for thought.
 - **Weave**: a turning globe wrapped in wavy lines that cross diagonally. Their depth and pitch follow the state
   and the voice.
+- **Mix** (an experiment): Weave, but for a voice its lines ride the heaving surface of Swarm's waves.
 
-In both, the form winds up while thinking. While working it keeps refolding: torus, cube, hourglass, diamond.
+In all of them, the form winds up while thinking. While working it keeps refolding: torus, cube, hourglass, diamond.
 For attention it draws the light around it in.
 
 ## Run it
@@ -41,8 +42,8 @@ listening, outwards while speaking.
 | `src/avatar/looks.ts` | Art direction as data: start here to change the character |
 | `src/avatar/motion.ts` | Easing, springs and phases: one frame of numbers, no DOM |
 | `src/avatar/glsl.ts` | Shared shader code: surface, voice waves, glow, orbiting light |
-| `src/avatar/body.ts` | What both orbs share: currents, voice waves, spiral, working forms |
-| `src/avatar/swarm.ts`, `src/avatar/weave.ts` | The two orbs |
+| `src/avatar/body.ts` | What the orbs share: currents, voice waves, spiral, working forms |
+| `src/avatar/swarm.ts`, `src/avatar/weave.ts` | The orbs (Mix is Weave with relief) |
 | `src/avatar/stage.ts` | One WebGL context shared by every avatar on the page |
 | `src/avatar/mount.ts` | Frame loop, visibility, lifecycle |
 | `src/playground/` | The sandbox |

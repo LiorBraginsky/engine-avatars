@@ -4,6 +4,8 @@
  * The lines lie on the surface and ripple along it. How deep and how tight they ripple is the
  * orb's voice: long lazy swells at rest, fast deep ones when it speaks, and at work
  * the whole weave refolds from one form into the next.
+ *
+ * With `relief` it becomes the Mix orb: for a voice, the lines ride the heaving surface of Swarm's waves.
  */
 import { type BufferGeometry, Camera, Mesh, Scene, type ShaderMaterial } from "three";
 import { BODY, pieceMaterial, random, Strips } from "./body";
@@ -13,6 +15,8 @@ import { auraMeshes, coverGeometry, coverMesh, type Kit, type Uniforms } from ".
 /** A dark glass ball under the lines, so they read as lying on something solid. */
 const BALL = /* glsl */ `
 ${COMMON}
+uniform vec3 uForm;
+uniform float uRelief;
 varying vec2 vUv;
 void main(){
   vec2 p = rot(uTilt)*(vUv - uOffset)/uStretch/uRadius/0.95;
@@ -27,12 +31,16 @@ void main(){
   float core = exp(-r*r*4.0);
   float a = mix(0.80, mix(0.16, 0.22, uLight), uDetail) + 0.20*lit*lit + rim*0.45 + core*(0.10*uEnergy + 0.40*uLevel) + 0.25*v;
   col = mix(col, uC, clamp(rim*0.5 + core*(0.25 + 0.4*uLevel), 0.0, 1.0));
-  gl_FragColor = emit(col*(1.0 + 0.5*v), a*edge*(1.0 - uShape)); // working forms are not balls
+  gl_FragColor = emit(col*(1.0 + 0.5*v), a*edge*(1.0 - uShape)*(1.0 - uRelief*uForm.y)); // working forms are not balls
+  // A heaving surface has no fixed outline: only a soft light stays inside.
+  float inside = (smoothstep(1.0, 0.2, r)*0.20 + core*(0.10 + 0.45*uLevel))*uRelief*uForm.y;
+  gl_FragColor += emit(mix(col, uC, core*0.35), inside)*(1.0 - gl_FragColor.a);
 }`;
 
 const VERT = /* glsl */ `
 ${BODY}
-uniform float uWave, uWaveFreq;
+uniform float uWave, uWaveFreq, uRelief;
+uniform vec3 uForm;
 attribute vec4 seed;
 varying vec3 vCol;
 varying float vAlpha, vSide, vHalf;
@@ -44,17 +52,19 @@ vec3 turn(vec3 v){
   return v;
 }
 Piece at(float t){ // position: longitude where the line crosses the equator, way it leans, side
+  float relief = uRelief*uForm.y; // the surface does the waving, so the lines themselves ripple less
+  float depth = uWave*(1.0 - 0.45*relief);
   float lat = (t - 0.5)*2.9;
   float lean = position.y;
   float ease = cos(lat);
   float v = wave(clamp(abs(lat)/1.45, 0.0, 1.0));
   float x = lat*uWaveFreq + lean*uFlow*2.4 + position.x*2.0; // neighbours ripple together, like cloth
   float ripple = mix(sin(x), asin(sin(x)*0.995)*0.9, uSharp); // grumpy waves have corners
-  float lon = position.x + lean*lat*1.05 + ripple*uWave*(1.0 + 1.5*v);
+  float lon = position.x + lean*lat*1.05 + ripple*depth*(1.0 + 1.5*v);
   // The ripple pushes along the surface in both directions, so it stays a wave at any slope.
-  lat -= lean*ripple*uWave*0.8*ease*(1.0 + 1.5*v);
+  lat -= lean*ripple*depth*0.8*ease*(1.0 + 1.5*v);
   vec3 d = vec3(cos(lon)*cos(lat), sin(lat), sin(lon)*cos(lat));
-  Piece o = place(d, seed, Nature(0.015, 0.0, 0.03, 0.5, 0.3));
+  Piece o = place(d, seed, Nature(mix(0.015, 0.14, relief), 0.0, mix(0.03, 0.13, relief), mix(0.5, 0.3, relief), 0.3));
   // Lines crowd together at the poles: let them fade there.
   o.alpha *= mix(smoothstep(0.02, 0.42, ease), 1.0, o.open);
   o.voice = v;
@@ -96,7 +106,8 @@ function lines(each: number): BufferGeometry {
   return strips.build();
 }
 
-export function weaveKit(uniforms: Uniforms): Kit {
+export function weaveKit(shared: Uniforms, relief = 0): Kit {
+  const uniforms = { ...shared, uRelief: { value: relief } };
   const scene = new Scene();
   const cover = coverGeometry();
   const uMote = { value: 1 };
@@ -110,11 +121,11 @@ export function weaveKit(uniforms: Uniforms): Kit {
   return {
     scene, camera: new Camera(), radius: [0.78, 0.64],
     prepare(_detail, px) {
-      const each = Math.round(Math.min(36, 12 + px * 0.052));
+      const each = Math.round(Math.min(36, 12 + px * 0.052) * (1 + 0.5 * relief));
       let g = sizes.get(each);
       if (g === undefined) sizes.set(each, (g = lines(each)));
       pieces.geometry = g;
-      uMote.value = Math.max(1.15, 0.85 + px * 0.0036);
+      uMote.value = Math.max(1.15, 0.85 + px * 0.0036) * (1 - 0.15 * relief);
     },
     dispose() {
       cover.dispose();

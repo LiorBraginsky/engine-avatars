@@ -3,7 +3,7 @@ import { el } from "./dom";
 import { fakeVoice, type LevelSource, type Mic, openMic, smoothLevel } from "./level";
 import "./style.css";
 
-type View = "both" | "orb" | "states" | "moods";
+type View = "voice" | "all" | "orb" | "states" | "moods";
 
 interface Settings {
   view: View;
@@ -17,13 +17,13 @@ interface Settings {
 }
 
 /** Rename to make everyone start from DEFAULTS again, e.g. when the focus of the work moves. */
-const KEY = "engine-avatars:weave";
+const KEY = "engine-avatars:mix";
 const DEFAULTS: Settings = {
-  view: "orb", orb: "weave", state: "idle", mood: "neutral", level: 0, source: "manual",
+  view: "voice", orb: "mix", state: "speaking", mood: "neutral", level: 0, source: "voice",
   theme: matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark",
   reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
 };
-const VIEWS = ["both", "orb", "states", "moods"] as const satisfies readonly View[];
+const VIEWS = ["voice", "all", "orb", "states", "moods"] as const satisfies readonly View[];
 /** The two sizes the orb is designed for. */
 const LARGE = 140;
 const SMALL = 76;
@@ -31,6 +31,7 @@ const SMALL = 76;
 const MOOD_STRENGTH = 0.8;
 /** Bigger than it will ever ship, to judge the detail. */
 const CLOSE_UP = 340;
+const VOICE = 250;
 
 /** Settings survive every hot reload, so an edit shows up in the state being looked at. */
 const s: Settings = load();
@@ -47,7 +48,7 @@ let placed: Placed[] = [];
 function load(): Settings {
   try {
     const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "{}") as Partial<Settings>;
-    return { ...DEFAULTS, ...saved, source: saved.source === "voice" ? "voice" : "manual", view: VIEWS.find((v) => v === saved.view) ?? "orb" };
+    return { ...DEFAULTS, ...saved, source: saved.source === "manual" ? "manual" : "voice", view: VIEWS.find((v) => v === saved.view) ?? DEFAULTS.view };
   } catch {
     return { ...DEFAULTS };
   }
@@ -71,9 +72,19 @@ function orb(size: number, fixed?: { state?: Activity; mood?: Mood; orb?: Orb })
 const ABOUT: Record<Orb, string> = {
   swarm: "Dots at rest, waves for a voice, dashes for thought",
   weave: "A turning globe of crossing waves",
+  mix: "Weave's lines on Swarm's heaving surface",
 };
 
-function bothView(): HTMLElement {
+/** The two voice states side by side: hearing draws the waves in, talking sends them out. */
+function voiceView(): HTMLElement {
+  return el("main", { class: "both" }, ...(["listening", "speaking"] as const).map((state) =>
+    el("button", { title: `Open ${state}`, on: { click: () => set({ view: "orb", state }) } },
+      orb(VOICE, { state }),
+      el("div", { class: "pair" }, orb(LARGE, { state }), orb(SMALL, { state })),
+      el("b", { text: state }))));
+}
+
+function allView(): HTMLElement {
   return el("main", { class: "both" }, ...ORBS.map((kind) =>
     el("button", { title: `Open ${kind}`, on: { click: () => set({ view: "orb", orb: kind }) } },
       el("div", { class: "pair" }, orb(LARGE, { orb: kind }), orb(SMALL, { orb: kind })),
@@ -111,8 +122,13 @@ function segmented<T extends string>(label: string, key: keyof Settings, values:
   return el("div", { class: "seg", attrs: { role: "group", "aria-label": label } }, el("label", { text: label }),
     ...values.map((v, i) => el("button", {
       attrs: { "data-key": key, "data-value": v }, title: keys ? `Key ${keys(i)}` : "", text: v,
-      on: { click: () => { stopTour(); set({ [key]: v } as Partial<Settings>); } },
+      on: { click: () => { stopTour(); set({ ...(key === "state" ? followState() : {}), [key]: v } as Partial<Settings>); } },
     })));
+}
+
+/** Some views show fixed states: choosing one there opens the orb itself. */
+function followState(): Partial<Settings> {
+  return s.view === "orb" || s.view === "all" ? {} : { view: "orb" };
 }
 
 function levelSlider(): HTMLElement {
@@ -169,7 +185,7 @@ function startTour(): void {
     if (left-- > 0) return;
     const [beats, state, mood, source] = SCRIPT[step++ % SCRIPT.length]!;
     left = beats - 1;
-    set({ state, mood, source, level: 0 });
+    set({ ...followState(), state, mood, source, level: 0 });
   };
   tick();
   tour = setInterval(tick, 1000);
@@ -193,7 +209,7 @@ function set(next: Partial<Settings>): void {
     mic?.stop();
     mic = undefined;
   }
-  if (before.view !== s.view || (before.orb !== s.orb && s.view !== "both")) render();
+  if (before.view !== s.view || (before.orb !== s.orb && s.view !== "all")) render();
   sync();
 }
 
@@ -215,7 +231,7 @@ function sync(): void {
 function render(): void {
   for (const p of placed) p.handle.destroy();
   placed = [];
-  const view = { both: bothView, orb: orbView, states: statesView, moods: moodsView }[s.view]();
+  const view = { voice: voiceView, all: allView, orb: orbView, states: statesView, moods: moodsView }[s.view]();
   document.querySelector("main")!.replaceWith(view);
 }
 
@@ -241,7 +257,7 @@ addEventListener("keydown", (e) => {
   const state = ACTIVITIES[Number(i) - 1];
   stopTour();
   if (e.shiftKey) set({ mood: MOODS[Number(i) - 1]! });
-  else if (state) set({ state });
+  else if (state) set({ ...followState(), state });
 });
 
 document.body.append(el("main"), controls());
