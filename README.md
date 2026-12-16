@@ -1,12 +1,13 @@
 # Engine Avatars
 
 Living avatars for **Engine**, a voice assistant for macOS. The first one is an orb that shows what the
-assistant is doing and how it feels, from a 22 px icon to a 320 px hero. Built with Three.js and GLSL.
+assistant is doing and how it feels, from a 22 px icon up. Built with Three.js and GLSL.
 
-![Three directions in six states](docs/states.png)
+![Four forms of the swarm in six states](docs/states.png)
 
-Three directions are being explored: **glass** (ribbons of light inside polished glass), **silk** (a soft,
-deforming, pearlescent mesh) and **swarm** (motes that hold a shape together).
+The orb is a swarm: many small pieces that hold a shape together, designed for 76 and 140 px. Four forms are
+being explored: **dots**, **waves**, **dashes** and **threads**. They share one body, so every state works in
+each: the swarm winds into a spiral while thinking, and a third of it peels off into a ring while working.
 
 ## Run it
 
@@ -35,7 +36,7 @@ listening, outwards while speaking.
 | `src/avatar/looks.ts` | Art direction as data: start here to change the character |
 | `src/avatar/motion.ts` | Easing, springs and phases: one frame of numbers, no DOM |
 | `src/avatar/glsl.ts` | Shared shader code: surface, voice waves, glow, orbiting light |
-| `src/avatar/variants/` | One file per direction |
+| `src/avatar/swarm.ts` | The swarm and its four forms |
 | `src/avatar/stage.ts` | One WebGL context shared by every avatar on the page |
 | `src/avatar/mount.ts` | Frame loop, visibility, lifecycle |
 | `src/playground/` | The sandbox |
@@ -45,7 +46,7 @@ listening, outwards while speaking.
 ```ts
 import { mountAvatar } from "./avatar";
 
-const avatar = mountAvatar(canvas, { initial: "idle", variant: "glass", theme: "dark", onStop: showFallback });
+const avatar = mountAvatar(canvas, { initial: "idle", form: "waves", theme: "dark", onStop: showFallback });
 avatar?.setState("speaking");
 avatar?.setMood("joyful", 0.6);
 avatar?.setLevel(0.4); // 0..1, every frame

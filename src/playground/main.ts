@@ -1,13 +1,13 @@
-import { ACTIVITIES, MOODS, mountAvatar, VARIANTS, type Activity, type AvatarHandle, type Mood, type Theme, type Variant } from "../avatar";
+import { ACTIVITIES, FORMS, MOODS, mountAvatar, type Activity, type AvatarHandle, type Form, type Mood, type Theme } from "../avatar";
 import { el } from "./dom";
 import { fakeVoice, type LevelSource, type Mic, openMic, smoothLevel } from "./level";
 import "./style.css";
 
-type View = "compare" | "focus" | "matrix";
+type View = "forms" | "orb" | "states" | "moods";
 
 interface Settings {
   view: View;
-  variant: Variant;
+  form: Form;
   state: Activity;
   mood: Mood;
   intensity: number;
@@ -19,15 +19,14 @@ interface Settings {
 
 const KEY = "engine-avatars";
 const DEFAULTS: Settings = {
-  view: "compare", variant: "glass", state: "idle", mood: "neutral", intensity: 0.8, level: 0, source: "manual",
+  view: "forms", form: "dots", state: "idle", mood: "neutral", intensity: 0.8, level: 0, source: "manual",
   theme: matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark",
   reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
 };
-const ABOUT: Record<Variant, string> = {
-  glass: "Ribbons of light inside polished glass",
-  silk: "A soft, living, pearlescent form",
-  swarm: "Motes that hold a shape together",
-};
+const VIEWS = ["forms", "orb", "states", "moods"] as const satisfies readonly View[];
+/** The two sizes the orb is designed for. */
+const LARGE = 140;
+const SMALL = 76;
 
 /** Settings survive every hot reload, so an edit shows up in the state being looked at. */
 const s: Settings = load();
@@ -36,64 +35,69 @@ let tour: ReturnType<typeof setInterval> | undefined;
 
 interface Placed {
   handle: AvatarHandle;
-  /** Fixed by the matrix; otherwise follows the controls. */
-  fixed: boolean;
+  /** Set by the overview it sits in; whatever is missing follows the controls. */
+  fixed: { state?: Activity; mood?: Mood };
 }
 let placed: Placed[] = [];
 
 function load(): Settings {
   try {
     const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "{}") as Partial<Settings>;
-    return { ...DEFAULTS, ...saved, source: saved.source === "voice" ? "voice" : "manual" };
+    return { ...DEFAULTS, ...saved, source: saved.source === "voice" ? "voice" : "manual", view: VIEWS.find((v) => v === saved.view) ?? "forms" };
   } catch {
     return { ...DEFAULTS };
   }
 }
 
-function orb(size: number, variant: Variant, fixed?: { state: Activity; mood: Mood }): HTMLElement {
+function orb(size: number, fixed?: { state?: Activity; mood?: Mood; form?: Form }): HTMLElement {
   const canvas = el("canvas", { class: "orb" });
-  canvas.style.width = canvas.style.height = size > 200 ? `min(${size}px, var(--hero))` : `${size}px`;
+  canvas.style.width = canvas.style.height = `${size}px`;
   const handle = mountAvatar(canvas, {
-    variant, initial: fixed?.state ?? s.state, theme: s.theme, reducedMotion: s.reduced,
+    form: fixed?.form ?? s.form, initial: fixed?.state ?? s.state, theme: s.theme, reducedMotion: s.reduced,
     onStop: () => canvas.classList.add("lost"),
   });
   if (handle === null) return el("span", { class: "lost", text: "No WebGL" });
   handle.setMood(fixed?.mood ?? s.mood, s.intensity);
-  placed.push({ handle, fixed: fixed !== undefined });
+  placed.push({ handle, fixed: fixed ?? {} });
   return canvas;
 }
 
 // Views
 
-function compareView(): HTMLElement {
-  return el("main", { class: "compare" }, ...VARIANTS.map((v, i) =>
-    el("section", {},
-      el("button", { class: "hero", title: `Open ${v}`, on: { click: () => set({ view: "focus", variant: v }) } }, orb(260, v)),
-      el("h2", { text: `${i + 1}. ${v}` }),
-      el("p", { text: ABOUT[v] }),
-      el("div", { class: "sizes" }, ...[76, 32, 28, 22].map((px) => el("figure", {}, orb(px, v), el("figcaption", { text: String(px) })))),
-    )));
+const ABOUT: Record<Form, string> = {
+  dots: "Motes drifting in currents",
+  waves: "Lines that rise like water",
+  dashes: "Strokes combed by the current",
+  threads: "Loops wound into a ball",
+};
+
+function formsView(): HTMLElement {
+  return el("main", { class: "states forms" }, ...FORMS.map((form) =>
+    el("button", { title: `Open ${form}`, on: { click: () => set({ view: "orb", form }) } },
+      orb(LARGE, { form }), orb(SMALL, { form }), el("b", { text: form }), el("span", { text: ABOUT[form] }))));
 }
 
-function focusView(): HTMLElement {
-  const v = s.variant;
-  return el("main", { class: "focus" },
-    el("div", { class: "hero" }, orb(320, v)),
-    el("div", { class: "places" },
-      el("figure", {}, el("div", { class: "palette" }, orb(22, v), el("span", { text: "Ask Engine anything…" }), el("kbd", { text: "⌥ Space" })), el("figcaption", { text: "Palette, 22 px" })),
-      el("figure", {}, el("div", { class: "strip" }, orb(28, v), el("span", { class: "label" })), el("figcaption", { text: "Widget strip, 28 px" })),
-      el("figure", {}, el("div", { class: "pill" }, orb(32, v), el("div", {}, el("b", { class: "label" }), el("span", { text: "Engine" }))), el("figcaption", { text: "Voice pill, 32 px" })),
-      el("figure", {}, orb(76, v), el("figcaption", { text: "Onboarding, 76 px" })),
-      el("figure", {}, orb(160, v), el("figcaption", { text: "Large, 160 px" })),
-    ));
+function orbView(): HTMLElement {
+  return el("main", { class: "orbs" },
+    el("div", { class: "pair" },
+      el("figure", {}, orb(LARGE), el("figcaption", { text: `${LARGE} px` })),
+      el("figure", {}, orb(SMALL), el("figcaption", { text: `${SMALL} px` }))),
+    el("div", { class: "pair small" },
+      ...[32, 22].map((px) => el("figure", {}, orb(px), el("figcaption", { text: `${px} px` })))));
 }
 
-function matrixView(): HTMLElement {
+function statesView(): HTMLElement {
+  return el("main", { class: "states" }, ...ACTIVITIES.map((state) =>
+    el("button", { title: `Open ${state}`, on: { click: () => set({ view: "orb", state }) } },
+      orb(LARGE, { state }), orb(SMALL, { state }), el("b", { text: state }))));
+}
+
+function moodsView(): HTMLElement {
   const grid = el("main", { class: "matrix" }, el("span"), ...MOODS.map((m) => el("b", { text: m })));
   for (const state of ACTIVITIES) {
     grid.append(el("b", { text: state }));
     for (const mood of MOODS) {
-      grid.append(el("button", { title: `${state} + ${mood}`, on: { click: () => set({ view: "focus", state, mood }) } }, orb(92, s.variant, { state, mood })));
+      grid.append(el("button", { title: `${state} + ${mood}`, on: { click: () => set({ view: "orb", state, mood }) } }, orb(SMALL, { state, mood })));
     }
   }
   return grid;
@@ -120,8 +124,8 @@ function controls(): HTMLElement {
     el("button", { class: "toggle", attrs: { "data-toggle": id }, text, on: { click } });
   return el("footer", {},
     el("div", { class: "row" },
-      segmented("View", "view", ["compare", "focus", "matrix"] satisfies View[]),
-      segmented("Orb", "variant", VARIANTS),
+      segmented("View", "view", VIEWS),
+      segmented("Form", "form", FORMS),
       el("div", { class: "spacer" }),
       toggle("tour", "Play a conversation", () => (tour ? stopTour() : startTour())),
       toggle("reduced", "Reduced motion", () => set({ reduced: !s.reduced })),
@@ -187,7 +191,7 @@ function set(next: Partial<Settings>): void {
     mic?.stop();
     mic = undefined;
   }
-  if (before.view !== s.view || (before.variant !== s.variant && s.view !== "compare")) render();
+  if (before.view !== s.view || (before.form !== s.form && s.view !== "forms")) render();
   sync();
 }
 
@@ -199,12 +203,9 @@ function sync(): void {
   const on: Record<string, boolean> = { tour: tour !== undefined, reduced: s.reduced, theme: s.theme === "light", voice: s.source === "voice", mic: s.source === "mic" };
   for (const b of document.querySelectorAll<HTMLElement>("[data-toggle]")) b.setAttribute("aria-pressed", String(on[b.dataset["toggle"]!]));
   document.querySelector<HTMLInputElement>("[data-slider=intensity]")!.valueAsNumber = s.intensity;
-  for (const n of document.querySelectorAll(".label")) n.textContent = s.state;
   for (const { handle, fixed } of placed) {
-    if (!fixed) {
-      handle.setState(s.state);
-      handle.setMood(s.mood, s.intensity);
-    }
+    handle.setState(fixed.state ?? s.state);
+    handle.setMood(fixed.mood ?? s.mood, s.intensity);
     handle.setTheme(s.theme);
     handle.setReducedMotion(s.reduced);
   }
@@ -213,7 +214,7 @@ function sync(): void {
 function render(): void {
   for (const p of placed) p.handle.destroy();
   placed = [];
-  const view = { compare: compareView, focus: focusView, matrix: matrixView }[s.view]();
+  const view = { forms: formsView, orb: orbView, states: statesView, moods: moodsView }[s.view]();
   document.querySelector("main")!.replaceWith(view);
 }
 

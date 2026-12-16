@@ -7,16 +7,12 @@
  */
 import { Vector2, Vector3, WebGLRenderer } from "three";
 import { HISTORY, type Frame } from "./motion";
-import type { Variant } from "./types";
-import { glassKit } from "./variants/glass";
-import type { Kit, Uniforms } from "./variants/kit";
-import { silkKit } from "./variants/silk";
-import { swarmKit } from "./variants/swarm";
-
-const KITS: Readonly<Record<Variant, (u: Uniforms) => Kit>> = { glass: glassKit, silk: silkKit, swarm: swarmKit };
+import type { Kit } from "./kit";
+import { swarmKit } from "./swarm";
+import type { Form } from "./types";
 
 export interface Stage {
-  draw(to: CanvasRenderingContext2D, variant: Variant, frame: Frame, light: number, cssPx: number): void;
+  draw(to: CanvasRenderingContext2D, form: Form, frame: Frame, light: number, cssPx: number): void;
   release(): void;
 }
 
@@ -48,19 +44,19 @@ function createStage(): typeof shared {
   renderer.autoClear = false;
   const surface = renderer.domElement;
   const users = new Set<() => void>();
-  const kits = new Map<Variant, Kit>();
   let side = 0;
 
   const u = {
     uTime: { value: 0 }, uSpin: { value: 0 }, uFlow: { value: 0 }, uTwist: { value: 0 }, uOrbitPhase: { value: 0 },
     uEnergy: { value: 0 }, uWobble: { value: 0 }, uFreq: { value: 1 }, uSharp: { value: 0 }, uSwirl: { value: 0 },
-    uOrbit: { value: 0 }, uDir: { value: 0 }, uFocus: { value: 0 }, uBright: { value: 1 },
+    uOrbit: { value: 0 }, uSpark: { value: 0 }, uDir: { value: 0 }, uFocus: { value: 0 }, uBright: { value: 1 },
     uLevel: { value: 0 }, uRing: { value: 0 }, uRingAmount: { value: 0 },
     uHistory: { value: new Float32Array(HISTORY) },
     uRadius: { value: 0.6 }, uPx: { value: 0.01 }, uDetail: { value: 1 }, uLight: { value: 0 }, uTilt: { value: 0 },
     uOffset: { value: new Vector2() }, uStretch: { value: new Vector2(1, 1) },
     uA: { value: new Vector3() }, uB: { value: new Vector3() }, uC: { value: new Vector3() },
   };
+  const kits = new Map<Form, Kit>();
 
   const free = (): void => {
     surface.removeEventListener("webglcontextlost", onContextLost);
@@ -77,11 +73,10 @@ function createStage(): typeof shared {
   surface.addEventListener("webglcontextlost", onContextLost);
 
   const stage: Stage = {
-    draw(to, variant, f, light, cssPx) {
-      let kit = kits.get(variant);
-      if (kit === undefined) kits.set(variant, (kit = KITS[variant](u)));
-      const shown = Math.min(to.canvas.width, to.canvas.height);
-      const px = kit.supersample && shown <= 320 ? shown * 2 : shown;
+    draw(to, form, f, light, cssPx) {
+      let kit = kits.get(form);
+      if (kit === undefined) kits.set(form, (kit = swarmKit(form, u)));
+      const px = Math.min(to.canvas.width, to.canvas.height);
       if (px > side) {
         side = px; // only ever grows: resizing reallocates the drawing buffer
         renderer.setSize(side, side, false);
@@ -112,6 +107,7 @@ function createStage(): typeof shared {
       u.uSharp.value = f.sharp;
       u.uSwirl.value = f.swirl;
       u.uOrbit.value = f.orbit;
+      u.uSpark.value = f.spark;
       u.uDir.value = f.dir;
       u.uFocus.value = f.focus;
       u.uBright.value = f.brightness;
@@ -128,7 +124,7 @@ function createStage(): typeof shared {
       const { width, height } = to.canvas;
       to.clearRect(0, 0, width, height);
       // GL's origin is bottom left, so the picture sits in the lower left corner of the surface.
-      to.drawImage(surface, 0, side - px, px, px, (width - shown) / 2, (height - shown) / 2, shown, shown);
+      to.drawImage(surface, 0, side - px, px, px, (width - px) / 2, (height - px) / 2, px, px);
     },
     release: free,
   };

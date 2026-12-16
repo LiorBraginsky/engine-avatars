@@ -39,7 +39,7 @@ function vecs<K extends string>(keys: readonly K[], pick: (k: K) => object): Rec
   return Object.fromEntries(keys.map((k) => [k, pick(k)])) as Record<K, Vec>;
 }
 
-/** Everything a variant needs to draw one frame. Mutated in place: no garbage per frame. */
+/** Everything the renderer needs to draw one frame. Mutated in place: no garbage per frame. */
 export interface Frame {
   time: number;
   a: [number, number, number];
@@ -55,6 +55,7 @@ export interface Frame {
   sharp: number;
   swirl: number;
   orbit: number;
+  spark: number;
   dir: number;
   focus: number;
   brightness: number;
@@ -108,7 +109,7 @@ export class Motion {
 
   readonly frame: Frame = {
     time: 0, a: [0, 0, 0], b: [0, 0, 0], c: [0, 0, 0],
-    spin: 0, flow: 0, twist: 0, orbitPhase: 0, energy: 0, wobble: 0, freq: 1, sharp: 0, swirl: 0, orbit: 0,
+    spin: 0, flow: 0, twist: 0, orbitPhase: 0, energy: 0, wobble: 0, freq: 1, sharp: 0, swirl: 0, orbit: 0, spark: 0,
     dir: 0, focus: 0, brightness: 1, level: 0, history: new Float32Array(HISTORY),
     ring: 0, ringAmount: 0, scale: 1, stretch: 0, tilt: 0, x: 0, y: 0,
   };
@@ -175,7 +176,8 @@ export class Motion {
     f.freq = feel.freq;
     f.sharp = feel.sharp * still;
     f.swirl = act.swirl;
-    f.orbit = Math.min(1, act.orbit + feel.spark * (1 - act.orbit));
+    f.orbit = act.orbit;
+    f.spark = feel.spark;
     f.dir = act.dir;
     f.focus = feel.focus;
     f.brightness = feel.brightness;

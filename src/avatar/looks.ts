@@ -22,7 +22,7 @@ export interface ActivityLook {
   readonly scale: number;
   /** How far the inside is wound into a vortex. */
   readonly swirl: number;
-  /** The orbiting light, 0..1. */
+  /** Motes leaving the body to circle it as a ring, 0..1. */
   readonly orbit: number;
   /** The soft double beat with a ring leaving the body, 0..1. */
   readonly beat: number;

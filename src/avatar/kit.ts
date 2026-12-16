@@ -1,6 +1,6 @@
-/** A variant is a scene plus a hook that adapts it to a size. One kit serves every avatar of its kind. */
+/** A kit is a scene plus a hook that adapts it to a size. One kit serves every avatar on the page. */
 import { BufferAttribute, BufferGeometry, type Camera, CustomBlending, Mesh, OneFactor, OneMinusSrcAlphaFactor, type Scene, ShaderMaterial } from "three";
-import { AURA_FRAG, QUAD_VERT } from "../glsl";
+import { AURA_FRAG, QUAD_VERT } from "./glsl";
 
 export type Uniforms = Record<string, { value: unknown }>;
 
@@ -9,8 +9,6 @@ export interface Kit {
   readonly camera: Camera;
   /** Body radius at icon sizes and at full detail, 1 = half the canvas. */
   readonly radius: readonly [small: number, large: number];
-  /** Mesh outlines need more samples than multisampling gives them at small sizes. */
-  readonly supersample?: boolean;
   /** Called before each draw. `detail` 0..1, `px` is the canvas size in device pixels. */
   prepare?(detail: number, px: number): void;
   dispose(): void;

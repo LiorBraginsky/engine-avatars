@@ -1,10 +1,10 @@
-/** Shader code shared by every variant: uniforms, noise, the body's surface and colour output. */
+/** Shader code shared by the orb: uniforms, noise, the body's surface and colour output. */
 import { HISTORY } from "./motion";
 
 export const COMMON = /* glsl */ `
 precision highp float;
 uniform float uTime, uSpin, uFlow, uTwist, uOrbitPhase;
-uniform float uEnergy, uWobble, uFreq, uSharp, uSwirl, uOrbit, uDir, uFocus, uBright;
+uniform float uEnergy, uWobble, uFreq, uSharp, uSwirl, uOrbit, uSpark, uDir, uFocus, uBright;
 uniform float uLevel, uRing, uRingAmount;
 uniform float uHistory[${HISTORY}];
 uniform float uRadius;  // body radius, 1.0 = half the canvas
@@ -45,13 +45,8 @@ float surface(vec3 d){
   float n = noise(d*uFreq + vec3(0.0, 0.0, uFlow*0.8)) + 0.35*noise(d*uFreq*2.2 - vec3(uFlow, 0.0, 0.0));
   float h = n * uWobble * 2.0 * (1.0 + 2.6*uLevel);
   if (uSharp > 0.003) {
-#ifdef HORNS
-    float s = max(noise(d*3.1 + vec3(uFlow*0.5, 0.0, uFlow*0.2)) - 0.05, 0.0);
-    h += uSharp * (s*s*1.15 - 0.025);
-#else
     float s = 1.0 - abs(noise(d*3.4 + vec3(uFlow*0.7, 0.0, uFlow*0.3)))*2.0;
     h += uSharp * (0.17 * pow(max(s, 0.0), 5.0) - 0.035);
-#endif
   }
   return h;
 }
@@ -71,7 +66,7 @@ export const QUAD_VERT = /* glsl */ `
 varying vec2 vUv;
 void main(){ vUv = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-/** Glow, attention ring and the orbiting light. Drawn twice: behind the body, then in front. */
+/** Glow, attention ring and the curious light. Drawn twice: behind the body, then in front. */
 export const AURA_FRAG = /* glsl */ `
 ${COMMON}
 uniform float uFront;
@@ -97,7 +92,7 @@ void main(){
   vec2 p = vUv - uOffset;
   float d = length(p);
   float fade = 1.0 - smoothstep(0.72, 1.0, length(vUv));
-  vec2 c = uOrbit > 0.01 ? comet(p)*uOrbit : vec2(0.0);
+  vec2 c = uSpark > 0.01 ? comet(p)*uSpark : vec2(0.0);
   vec3 spark = mix(mix(uC, vec3(1.0), 0.55), mix(uA, uB, 0.5), uLight);
 
   if (uFront > 0.5) {
