@@ -39,7 +39,7 @@ void main(){
 
 const VERT = /* glsl */ `
 ${BODY}
-uniform float uWave, uWaveFreq, uRelief;
+uniform float uWave, uWaveFreq, uRelief, uBumps;
 uniform vec3 uForm;
 attribute vec4 seed;
 varying vec3 vCol;
@@ -54,17 +54,18 @@ vec3 turn(vec3 v){
 Piece at(float t){ // position: longitude where the line crosses the equator, way it leans, side
   float relief = uRelief*uForm.y; // the surface does the waving, so the lines themselves ripple less
   float depth = uWave*(1.0 - 0.45*relief);
+  float bumps = mix(1.0, uBumps, relief);
   float lat = (t - 0.5)*2.9;
   float lean = position.y;
   float ease = cos(lat);
   float v = wave(clamp(abs(lat)/1.45, 0.0, 1.0));
-  float x = lat*uWaveFreq + lean*uFlow*2.4 + position.x*2.0; // neighbours ripple together, like cloth
+  float x = lat*uWaveFreq*bumps + lean*uFlow*2.4 + position.x*2.0; // neighbours ripple together, like cloth
   float ripple = mix(sin(x), asin(sin(x)*0.995)*0.9, uSharp); // grumpy waves have corners
   float lon = position.x + lean*lat*1.05 + ripple*depth*(1.0 + 1.5*v);
   // The ripple pushes along the surface in both directions, so it stays a wave at any slope.
   lat -= lean*ripple*depth*0.8*ease*(1.0 + 1.5*v);
   vec3 d = vec3(cos(lon)*cos(lat), sin(lat), sin(lon)*cos(lat));
-  Piece o = place(d, seed, Nature(mix(0.015, 0.14, relief), 0.0, mix(0.03, 0.13, relief), mix(0.5, 0.3, relief), 0.3));
+  Piece o = place(d, seed, Nature(mix(0.015, 0.14, relief), 0.0, mix(0.03, 0.13, relief), mix(0.5, 0.3, relief), 0.3, bumps));
   // Lines crowd together at the poles: let them fade there.
   o.alpha *= mix(smoothstep(0.02, 0.42, ease), 1.0, o.open);
   o.voice = v;

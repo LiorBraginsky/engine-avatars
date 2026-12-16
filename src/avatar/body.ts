@@ -18,6 +18,7 @@ struct Nature {
   float drift;  // how far the currents carry it along the surface
   float quiet;  // how visible it stays between the currents
   float twist;  // how far the thinking vortex winds it
+  float bumps;  // how many currents fit on the body: 1 as designed, less is wider
 };
 
 vec3 turn(vec3 v); // how the orb turns its body: each orb brings its own
@@ -42,15 +43,15 @@ Piece place(vec3 rest, vec4 seed, Nature nature){
   d = normalize(d + nature.drift*vec3(noise(d*1.7 + uFlow*0.6), noise(d*1.7 + 9.0 - uFlow*0.5), noise(d*1.7 + 21.0)));
 
   // Currents run over the sphere as bright, raised ridges with dark water between them.
-  float n = noise(d*1.6 + vec3(0.0, uFlow*0.5, 0.0));
-  float current = sin((d.y*1.3 + n*2.6)*3.4 + uFlow*1.1);
+  float n = noise(d*1.6*nature.bumps + vec3(0.0, uFlow*0.5, 0.0));
+  float current = sin((d.y*1.3 + n*2.6)*3.4*nature.bumps + uFlow*1.1);
   float spiral = sin(atan(d.z, d.x + 1e-5)*2.0 + d.y*6.5 + n*1.5 - uFlow*2.2);
   float crest = smoothstep(mix(-0.35, 0.35, uFocus), 1.0, mix(current, spiral, uSwirl*0.85));
 
   float v = wave(clamp(1.0 - abs(d.y), 0.0, 1.0));
   float inner = step(0.86, seed.x)*(1.0 - 0.85*uFocus)*nature.loose;
   float shell = mix(1.0, 0.5 + 0.45*seed.y, inner);
-  float r = shell*(1.0 + surface(d*0.8)*0.9 + crest*nature.raise*(0.4 + uEnergy) + v*(0.02 + 0.10*crest));
+  float r = shell*(1.0 + surface(d*0.8*nature.bumps)*0.9 + crest*nature.raise*(0.4 + uEnergy) + v*(0.02 + 0.10*crest));
   vec3 p = d;
   float open = 0.0;
   if (uShape > 0.003) { // working: it holds a form, then refolds into the next one from top to bottom

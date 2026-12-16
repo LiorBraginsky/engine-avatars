@@ -45,7 +45,7 @@ Piece at(float t, vec3 kind){ // t: -0.5 .. 0.5 along the stroke
   vec3 stream = vec3(sin(dot_.y*2.6 + uFlow*0.7), 1.1, cos(dot_.x*2.6 - uFlow*0.6));
   vec3 dash = normalize(dot_ + normalize(cross(dot_, stream))*t*(0.17 + 0.13*uSwirl));
   vec3 d = normalize(dot_*kind.x + line*kind.y + dash*kind.z);
-  Nature nature = Nature(dot(kind, vec3(0.05, 0.15, 0.06)), stray, 0.13, 0.28, 1.0);
+  Nature nature = Nature(dot(kind, vec3(0.05, 0.15, 0.06)), stray, 0.13, 0.28, 1.0, 1.0);
   return place(d, seed, nature);
 }
 

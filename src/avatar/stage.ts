@@ -53,7 +53,7 @@ function createStage(): typeof shared {
     uTime: { value: 0 }, uSpin: { value: 0 }, uFlow: { value: 0 }, uTwist: { value: 0 }, uOrbitPhase: { value: 0 },
     uEnergy: { value: 0 }, uWobble: { value: 0 }, uFreq: { value: 1 }, uSharp: { value: 0 }, uSwirl: { value: 0 },
     uShape: { value: 0 }, uShapePhase: { value: 0 }, uSpark: { value: 0 },
-    uForm: { value: new Vector3(1, 0, 0) }, uWave: { value: 0 }, uWaveFreq: { value: 1 }, uDir: { value: 0 }, uFocus: { value: 0 }, uBright: { value: 1 },
+    uForm: { value: new Vector3(1, 0, 0) }, uWave: { value: 0 }, uWaveFreq: { value: 1 }, uBumps: { value: 1 }, uDir: { value: 0 }, uFocus: { value: 0 }, uBright: { value: 1 },
     uLevel: { value: 0 }, uPull: { value: 0 }, uPullPhase: { value: 0 },
     uHistory: { value: new Float32Array(HISTORY) },
     uRadius: { value: 0.6 }, uPx: { value: 0.01 }, uDetail: { value: 1 }, uLight: { value: 0 }, uTilt: { value: 0 },
@@ -116,6 +116,7 @@ function createStage(): typeof shared {
       u.uForm.value.set(f.dots, f.waves, f.dashes);
       u.uWave.value = f.wave;
       u.uWaveFreq.value = f.waveFreq;
+      u.uBumps.value = f.bumps;
       u.uDir.value = f.dir;
       u.uFocus.value = f.focus;
       u.uBright.value = f.brightness;
