@@ -4,7 +4,7 @@ import { HISTORY } from "./motion";
 export const COMMON = /* glsl */ `
 precision highp float;
 uniform float uTime, uSpin, uFlow, uTwist, uOrbitPhase;
-uniform float uEnergy, uWobble, uFreq, uSharp, uSwirl, uOrbit, uSpark, uDir, uFocus, uBright;
+uniform float uEnergy, uWobble, uFreq, uSharp, uSwirl, uShape, uShapePhase, uSpark, uDir, uFocus, uBright;
 uniform float uLevel, uPull, uPullPhase;
 uniform float uHistory[${HISTORY}];
 uniform float uRadius;  // body radius, 1.0 = half the canvas
@@ -103,6 +103,8 @@ void main(){
   float out_ = max(d - uRadius*0.96, 0.0)/max(1.0 - uRadius, 0.05);
   float w = mix(heard(1.0 - min(out_, 1.0)), heard(min(out_, 1.0)), step(0.0, uDir));
   float glow = exp(-out_*mix(3.6, 2.5, uLevel))*(0.12 + 0.42*uEnergy + 0.55*w);
+  float behind = exp(-pow(d/uRadius, 2.0)*1.5)*0.42; // working forms have holes and waists: light them from within
+  glow = mix(glow, behind, uShape);
   float turn = atan(p.y, p.x + 1e-5);
   vec3 col = mix(uA, uB, 0.5 + 0.5*sin(turn + uSpin + uFlow*0.4));
   float a = glow*mix(0.62, 0.5, uLight);
@@ -117,7 +119,7 @@ void main(){
     col = mix(col, mix(uC, uA, 0.4 + uLight*0.4)*1.15, clamp(k*1.1, 0.0, 1.0));
     a = mix(a, a*0.55, uPull) + k*0.42;
   }
-  a *= fade*smoothstep(0.35, 1.0, d/uRadius);
+  a *= fade*mix(smoothstep(0.35, 1.0, d/uRadius), 1.0, uShape);
 
   a += c.y*(1.0 - a);
   col = mix(col, spark*1.3, clamp(c.y*1.5, 0.0, 1.0));

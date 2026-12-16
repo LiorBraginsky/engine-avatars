@@ -11,8 +11,8 @@ There are two orbs, designed for 76 and 140 px:
 - **Weave**: a turning globe wrapped in wavy lines that cross diagonally. Their depth and pitch follow the state
   and the voice.
 
-In both, the form winds up while thinking, a third of it peels off into a ring while working, and for attention it draws
-the light around it in.
+In both, the form winds up while thinking. While working it keeps refolding: torus, cube, hourglass, diamond.
+For attention it draws the light around it in.
 
 ## Run it
 
@@ -41,7 +41,7 @@ listening, outwards while speaking.
 | `src/avatar/looks.ts` | Art direction as data: start here to change the character |
 | `src/avatar/motion.ts` | Easing, springs and phases: one frame of numbers, no DOM |
 | `src/avatar/glsl.ts` | Shared shader code: surface, voice waves, glow, orbiting light |
-| `src/avatar/body.ts` | What both orbs share: currents, voice waves, spiral, ring |
+| `src/avatar/body.ts` | What both orbs share: currents, voice waves, spiral, working forms |
 | `src/avatar/swarm.ts`, `src/avatar/weave.ts` | The two orbs |
 | `src/avatar/stage.ts` | One WebGL context shared by every avatar on the page |
 | `src/avatar/mount.ts` | Frame loop, visibility, lifecycle |

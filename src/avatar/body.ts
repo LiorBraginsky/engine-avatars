@@ -4,14 +4,14 @@ import { COMMON } from "./glsl";
 import { OVER } from "./kit";
 
 /**
- * GLSL `place()`: currents, voice waves, the spiral while thinking and the ring while working.
+ * GLSL `place()`: currents, voice waves, the spiral while thinking and the forms built while working.
  * Tuned per piece, because pieces can change character in mid-flight.
  */
 export const BODY = /* glsl */ `
 ${COMMON}
 uniform float uMote;
 
-struct Piece { vec3 p; vec3 col; float alpha; float crest; float voice; };
+struct Piece { vec3 p; vec3 col; float alpha; float crest; float voice; float open; };
 struct Nature {
   float raise;  // how high the currents lift it
   float loose;  // 1: may float inside the body
@@ -20,8 +20,24 @@ struct Nature {
   float twist;  // how far the thinking vortex winds it
 };
 
-// d: where it rests on the unit sphere. seed: four random numbers. angle: its place on the ring.
-Piece place(vec3 d, vec4 seed, float angle, Nature nature){
+vec3 turn(vec3 v); // how the orb turns its body: each orb brings its own
+
+// Working forms, each a way to fold the unit sphere: 0 torus, 1 cube, 2 hourglass, 3 diamond.
+// w says whether its poles are open, so lines do not crowd there.
+vec4 form(vec3 d, float which){
+  float lat = asin(clamp(d.y, -1.0, 1.0));
+  vec2 out_ = d.xz/max(length(d.xz), 1e-4);
+  if (which < 0.5) return vec4(vec3(out_.x, 0.0, out_.y)*(0.74 + 0.38*cos(lat*2.0)) + vec3(0.0, 0.38*sin(lat*2.0), 0.0), 1.0);
+  vec3 s = abs(d);
+  if (which < 1.5) { s *= s*s; return vec4(d/pow(dot(s, s), 1.0/6.0)*0.80, 0.0); }
+  float h = lat/1.5708;
+  if (which < 2.5) return vec4(vec3(out_.x, 0.0, out_.y)*(0.16 + 0.72*h*h) + vec3(0.0, h*0.98, 0.0), 1.0);
+  return vec4(d/pow(dot(pow(s, vec3(1.15)), vec3(1.0)), 1.0/1.15)*1.22, 0.0);
+}
+
+// rest: where it rests on the unit sphere. seed: four random numbers.
+Piece place(vec3 rest, vec4 seed, Nature nature){
+  vec3 d = turn(rest);
   d.xz *= rot(uSwirl*nature.twist*d.y*(1.5 + 0.5*sin(uTwist*1.6)));
   d = normalize(d + nature.drift*vec3(noise(d*1.7 + uFlow*0.6), noise(d*1.7 + 9.0 - uFlow*0.5), noise(d*1.7 + 21.0)));
 
@@ -35,19 +51,19 @@ Piece place(vec3 d, vec4 seed, float angle, Nature nature){
   float inner = step(0.86, seed.x)*(1.0 - 0.85*uFocus)*nature.loose;
   float shell = mix(1.0, 0.5 + 0.45*seed.y, inner);
   float r = shell*(1.0 + surface(d*0.8)*0.9 + crest*nature.raise*(0.4 + uEnergy) + v*(0.02 + 0.10*crest));
-  vec3 p = d*r;
-
-  // Working: every third piece peels off, one by one, and joins a ring around the body.
-  float joins = step(seed.y, 0.34)*smoothstep(seed.w*0.6, seed.w*0.6 + 0.4, uOrbit);
-  if (joins > 0.0) {
-    float a = angle + uOrbitPhase;
-    vec3 q = vec3(cos(a), 0.035*sin(seed.w*50.0 + uTime*1.5), sin(a))*(1.36 + 0.15*(seed.x - 0.5));
-    q.yz *= rot(-0.34);
-    q.xy *= rot(0.30);
-    p = mix(p, q, joins);
-    float lead = pow(0.5 + 0.5*cos(a - uOrbitPhase*2.0), 4.0); // a bright stretch runs ahead
-    crest = mix(crest, 0.25 + 0.75*lead, joins);
+  vec3 p = d;
+  float open = 0.0;
+  if (uShape > 0.003) { // working: it holds a form, then refolds into the next one from top to bottom
+    float from = floor(uShapePhase);
+    float k = smoothstep(0.0, 1.0, (uShapePhase - from - 0.40 - 0.22*(0.5 - 0.5*rest.y))/0.38);
+    vec4 built = mix(form(rest, from), form(rest, mod(from + 1.0, 4.0)), k);
+    p = mix(p, turn(built.xyz), uShape);
+    p.yz *= rot(0.32*uShape); // seen a little from above, so the torus shows its hole
+    open = built.w*uShape;
   }
+  p *= r;
+
+
   // Attention: the face that looks at you sinks into a funnel that turns and swallows the surface.
   float sink = 0.0;
   if (uPull > 0.01 && p.z > 0.0) {
@@ -62,6 +78,7 @@ Piece place(vec3 d, vec4 seed, float angle, Nature nature){
   o.p = p;
   o.crest = crest;
   o.voice = v;
+  o.open = open;
   o.col = mix(uA, uB, smoothstep(-0.25, 0.25, n + 0.2*d.x));
   o.col = mix(o.col, uC, pow(crest, 3.0)*0.75);
   o.col *= mix(0.9 + 0.8*crest + v, 0.80, uLight);

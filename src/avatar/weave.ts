@@ -2,7 +2,8 @@
  * Weave: a turning globe wrapped in wavy lines that run diagonally both ways and cross.
  *
  * The lines lie on the surface and ripple along it. How deep and how tight they ripple is the
- * orb's voice: long lazy swells at rest, fast deep ones when it speaks, a fine tremor at work.
+ * orb's voice: long lazy swells at rest, fast deep ones when it speaks, and at work
+ * the whole weave refolds from one form into the next.
  */
 import { type BufferGeometry, Camera, Mesh, Scene, type ShaderMaterial } from "three";
 import { BODY, pieceMaterial, random, Strips } from "./body";
@@ -26,7 +27,7 @@ void main(){
   float core = exp(-r*r*4.0);
   float a = mix(0.80, mix(0.16, 0.22, uLight), uDetail) + 0.20*lit*lit + rim*0.45 + core*(0.10*uEnergy + 0.40*uLevel) + 0.25*v;
   col = mix(col, uC, clamp(rim*0.5 + core*(0.25 + 0.4*uLevel), 0.0, 1.0));
-  gl_FragColor = emit(col*(1.0 + 0.5*v), a*edge);
+  gl_FragColor = emit(col*(1.0 + 0.5*v), a*edge*(1.0 - uShape)); // working forms are not balls
 }`;
 
 const VERT = /* glsl */ `
@@ -36,6 +37,12 @@ attribute vec4 seed;
 varying vec3 vCol;
 varying float vAlpha, vSide, vHalf;
 
+vec3 turn(vec3 v){
+  v.xz *= rot(uSpin*2.0);
+  v.yz *= rot(0.38);
+  v.xy *= rot(-0.20);
+  return v;
+}
 Piece at(float t){ // position: longitude where the line crosses the equator, way it leans, side
   float lat = (t - 0.5)*2.9;
   float lean = position.y;
@@ -47,12 +54,9 @@ Piece at(float t){ // position: longitude where the line crosses the equator, wa
   // The ripple pushes along the surface in both directions, so it stays a wave at any slope.
   lat -= lean*ripple*uWave*0.8*ease*(1.0 + 1.5*v);
   vec3 d = vec3(cos(lon)*cos(lat), sin(lat), sin(lon)*cos(lat));
-  d.xz *= rot(uSpin*2.0);
-  d.yz *= rot(0.38);
-  d.xy *= rot(-0.20);
-  Piece o = place(d, seed, t*6.28318, Nature(0.015, 0.0, 0.03, 0.5, 0.3));
+  Piece o = place(d, seed, Nature(0.015, 0.0, 0.03, 0.5, 0.3));
   // Lines crowd together at the poles: let them fade there.
-  o.alpha *= mix(smoothstep(0.02, 0.42, ease), 1.0, uOrbit*step(seed.y, 0.34));
+  o.alpha *= mix(smoothstep(0.02, 0.42, ease), 1.0, o.open);
   o.voice = v;
   return o;
 }
@@ -85,8 +89,7 @@ function lines(each: number): BufferGeometry {
   let i = 0;
   for (const lean of [-1, 1]) {
     for (let k = 0; k < each; k++, i++) {
-      // The second number picks every third line for the working ring, evenly from both families.
-      const seed = [random(i, 0), (i * 0.7548777 + 0.4) % 1, random(i, 2), random(i, 3)];
+      const seed = [random(i, 0), random(i, 1), random(i, 2), random(i, 3)];
       strips.add(120, (step, side) => ({ position: [(k / each) * Math.PI * 2, lean, side], along: [step], seed }));
     }
   }

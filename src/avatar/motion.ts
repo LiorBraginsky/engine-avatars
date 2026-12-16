@@ -22,7 +22,7 @@ const TURN = Math.PI * 2;
 
 type Vec = Record<string, number>;
 
-const SLOW: ReadonlySet<string> = new Set(["dots", "waves", "dashes", "wave", "waveFreq"]);
+const SLOW: ReadonlySet<string> = new Set(["dots", "waves", "dashes", "wave", "waveFreq", "shape"]);
 
 const ACTIVITY_VECS = vecs(ACTIVITIES, (k) => {
   const { colors: _colors, ...rest } = ACTIVITY_LOOKS[k];
@@ -56,7 +56,9 @@ export interface Frame {
   freq: number;
   sharp: number;
   swirl: number;
-  orbit: number;
+  /** How far it has left the ball for its working forms, and which of the four it is in (0..4). */
+  shape: number;
+  shapePhase: number;
   spark: number;
   dots: number;
   waves: number;
@@ -117,7 +119,7 @@ export class Motion {
 
   readonly frame: Frame = {
     time: 0, a: [0, 0, 0], b: [0, 0, 0], c: [0, 0, 0],
-    spin: 0, flow: 0, twist: 0, orbitPhase: 0, energy: 0, wobble: 0, freq: 1, sharp: 0, swirl: 0, orbit: 0, spark: 0,
+    spin: 0, flow: 0, twist: 0, orbitPhase: 0, energy: 0, wobble: 0, freq: 1, sharp: 0, swirl: 0, shape: 0, shapePhase: 0, spark: 0,
     dots: 1, waves: 0, dashes: 0, wave: 0, waveFreq: 1, dir: 0, focus: 0, brightness: 1, level: 0, history: new Float32Array(HISTORY),
     pull: 0, pullPhase: 0, scale: 1, stretch: 0, tilt: 0, x: 0, y: 0,
   };
@@ -161,7 +163,7 @@ export class Motion {
     if (moving) return false;
     if (this.reduced) return true;
     const f = this.frame;
-    return this.activity === "idle" && (this.act.energy ?? 0) < 0.34 && f.orbit < 0.02
+    return this.activity === "idle" && (this.act.energy ?? 0) < 0.34 && f.shape < 0.02
       && (this.feel.hop ?? 0) < 0.05 && (this.feel.rock ?? 0) < 0.05;
   }
 
@@ -177,14 +179,15 @@ export class Motion {
     f.spin = (f.spin + dt * act.spin * tempo) % TURN;
     f.flow = (f.flow + dt * act.flow * tempo * (1 + 0.8 * f.level)) % PHASE_WRAP;
     f.twist = (f.twist + dt * act.swirl * tempo * 0.5) % PHASE_WRAP;
-    f.orbitPhase = (f.orbitPhase + dt * (1.2 + 1.5 * act.orbit) * tempo) % TURN;
+    f.orbitPhase = (f.orbitPhase + dt * 1.2 * tempo) % TURN;
+    f.shapePhase = (f.shapePhase + (dt * act.shape * tempo) / 1.9) % 4;
 
     this.mixColors(f, feel.tintAmount, feel.saturation);
     f.energy = act.energy;
     f.freq = feel.freq;
     f.sharp = feel.sharp * still;
     f.swirl = act.swirl;
-    f.orbit = act.orbit;
+    f.shape = act.shape;
     f.spark = feel.spark;
     f.dots = act.dots;
     f.waves = act.waves;

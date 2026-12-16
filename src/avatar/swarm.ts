@@ -20,7 +20,7 @@ void main(){
   float body = 1.0 - smoothstep(big*mix(0.80, 0.25, uDetail), big, r);
   float core = exp(-r*r*mix(2.0, 5.5, uDetail)/(1.0 + 0.9*uLevel));
   vec3 col = mix(mix(uA, uB, 0.5 + 0.5*sin(uFlow*0.5 + p.y*2.5)), uC, core*mix(0.75, 0.35, uDetail));
-  float a = body*mix(0.85, 0.16, uDetail) + core*(mix(0.4, 0.06, uDetail) + mix(0.25, 0.14, uDetail)*uEnergy + 0.45*uLevel);
+  float a = body*mix(0.85, 0.16, uDetail)*(1.0 - uShape) + core*(mix(0.4, 0.06, uDetail) + mix(0.25, 0.14, uDetail)*uEnergy + 0.45*uLevel);
   gl_FragColor = emit(col*(1.0 + 0.4*core), a);
 }`;
 
@@ -34,39 +34,40 @@ varying float vAlpha, vAlong, vLength, vAcross, vHalf;
 
 vec3 dir(float y, float a){ return vec3(cos(a)*sqrt(max(1.0 - y*y, 0.0)), y, sin(a)*sqrt(max(1.0 - y*y, 0.0))); }
 
-Piece at(float t, vec3 form){ // t: -0.5 .. 0.5 along the stroke
-  float stray = 1.0 - form.y;
+vec3 turn(vec3 v){ v.xz *= rot(uSpin); return v; }
+
+Piece at(float t, vec3 kind){ // t: -0.5 .. 0.5 along the stroke
+  float stray = 1.0 - kind.y;
   float y = clamp(slot.x + slot.w*(seed.x - 0.5)*stray, -0.995, 0.995);
   float a = slot.y + slot.z*(seed.z - 0.5)*stray;
   vec3 dot_ = dir(y, a);
   vec3 line = dir(y, a + t*slot.z);
   vec3 stream = vec3(sin(dot_.y*2.6 + uFlow*0.7), 1.1, cos(dot_.x*2.6 - uFlow*0.6));
   vec3 dash = normalize(dot_ + normalize(cross(dot_, stream))*t*(0.17 + 0.13*uSwirl));
-  vec3 d = normalize(dot_*form.x + line*form.y + dash*form.z);
-  d.xz *= rot(uSpin);
-  Nature nature = Nature(dot(form, vec3(0.05, 0.15, 0.06)), stray, 0.13, 0.28, 1.0);
-  return place(d, seed, slot.y + t*0.15*(1.0 - form.x), nature);
+  vec3 d = normalize(dot_*kind.x + line*kind.y + dash*kind.z);
+  Nature nature = Nature(dot(kind, vec3(0.05, 0.15, 0.06)), stray, 0.13, 0.28, 1.0);
+  return place(d, seed, nature);
 }
 
 void main(){ // position: step 0..1 along, side -1 or 1
   // Pieces change one after another, not all at once.
-  vec3 form = pow(max(uForm, 1e-4), vec3(mix(1.0, 3.5, seed.w)));
-  form /= form.x + form.y + form.z;
+  vec3 kind = pow(max(uForm, 1e-4), vec3(mix(1.0, 3.5, seed.w)));
+  kind /= kind.x + kind.y + kind.z;
 
-  Piece o = at(position.x - 0.5, form);
+  Piece o = at(position.x - 0.5, kind);
   vec2 here = project(o.p);
-  vec2 from = project(at(-0.5, form).p), to = project(at(0.5, form).p);
+  vec2 from = project(at(-0.5, kind).p), to = project(at(0.5, kind).p);
   vec2 way = to - from;
   float len = length(way);
   way = len > 0.05*uPx ? way/len : vec2(1.0, 0.0);
 
   float dotSize = uMote*(0.55 + 0.25*seed.z + 0.55*o.crest)*(1.0 + 0.6*o.voice);
-  float lineSize = uMote*(0.20 + 0.42*o.crest + 0.25*o.voice)*(1.0 - 0.38*form.z);
-  float size = mix(lineSize, dotSize, form.x)*(0.82 + 0.33*o.p.z);
+  float lineSize = uMote*(0.20 + 0.42*o.crest + 0.25*o.voice)*(1.0 - 0.38*kind.z);
+  float size = mix(lineSize, dotSize, kind.x)*(0.82 + 0.33*o.p.z);
   float half_ = max(size, 1.1)*0.5;
   float reach = half_ + 0.75;
   // Round ends for dots and dashes; waves butt together into one unbroken line.
-  float end = (position.x*2.0 - 1.0)*step(0.49, abs(position.x - 0.5))*mix(reach, 0.0, form.y);
+  float end = (position.x*2.0 - 1.0)*step(0.49, abs(position.x - 0.5))*mix(reach, 0.0, kind.y);
 
   vHalf = half_;
   vLength = len/uPx;
@@ -75,7 +76,7 @@ void main(){ // position: step 0..1 along, side -1 or 1
   gl_Position = vec4(here + (way*end + vec2(-way.y, way.x)*vAcross)*uPx, 0.0, 1.0);
   vCol = o.col;
   float twinkle = 0.75 + 0.25*sin(seed.w*40.0 + uTime*(1.0 + 2.0*seed.z));
-  vAlpha = o.alpha*mix(1.0, twinkle, form.x);
+  vAlpha = o.alpha*mix(1.0, twinkle, kind.x);
 }`;
 
 const FRAG = /* glsl */ `
