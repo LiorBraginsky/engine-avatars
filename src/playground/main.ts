@@ -52,7 +52,7 @@ function load(): Settings {
 
 function orb(size: number, variant: Variant, fixed?: { state: Activity; mood: Mood }): HTMLElement {
   const canvas = el("canvas", { class: "orb" });
-  canvas.style.width = canvas.style.height = `${size}px`;
+  canvas.style.width = canvas.style.height = size > 200 ? `min(${size}px, var(--hero))` : `${size}px`;
   const handle = mountAvatar(canvas, {
     variant, initial: fixed?.state ?? s.state, theme: s.theme, reducedMotion: s.reduced,
     onStop: () => canvas.classList.add("lost"),
@@ -132,7 +132,8 @@ function controls(): HTMLElement {
     el("div", { class: "row" },
       slider("Level", "level"),
       toggle("voice", "Simulated voice", () => set({ source: s.source === "voice" ? "manual" : "voice" })),
-      toggle("mic", "Microphone", () => void toggleMic()),
+      // The single-file page is viewed in a frame that cannot use the microphone.
+      ...(import.meta.env.MODE === "artifact" ? [] : [toggle("mic", "Microphone", () => void toggleMic())]),
       el("span", { class: "note", attrs: { "aria-live": "polite" } }),
     ));
 }
@@ -179,7 +180,9 @@ function stopTour(): void {
 function set(next: Partial<Settings>): void {
   const before = { ...s };
   Object.assign(s, next);
-  sessionStorage.setItem(KEY, JSON.stringify(s));
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify(s));
+  } catch { /* storage may be blocked in an embedded page: settings just don't survive a reload */ }
   if (before.source === "mic" && s.source !== "mic") {
     mic?.stop();
     mic = undefined;
