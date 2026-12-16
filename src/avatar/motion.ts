@@ -69,8 +69,9 @@ export interface Frame {
   level: number;
   /** Level now .. ~350 ms ago, newest first: voice waves travel through the body. */
   history: Float32Array;
-  ring: number;
-  ringAmount: number;
+  /** How hard it draws things in right now, and how far the streams have travelled. */
+  pull: number;
+  pullPhase: number;
   scale: number;
   stretch: number;
   tilt: number;
@@ -111,14 +112,14 @@ export class Motion {
   private readonly pop = new Spring();
   private hopPhase = 0;
   private rockPhase = 0;
-  private beatPhase = 0;
+  private breathPhase = 0;
   private historyClock = 0;
 
   readonly frame: Frame = {
     time: 0, a: [0, 0, 0], b: [0, 0, 0], c: [0, 0, 0],
     spin: 0, flow: 0, twist: 0, orbitPhase: 0, energy: 0, wobble: 0, freq: 1, sharp: 0, swirl: 0, orbit: 0, spark: 0,
     dots: 1, waves: 0, dashes: 0, wave: 0, waveFreq: 1, dir: 0, focus: 0, brightness: 1, level: 0, history: new Float32Array(HISTORY),
-    ring: 0, ringAmount: 0, scale: 1, stretch: 0, tilt: 0, x: 0, y: 0,
+    pull: 0, pullPhase: 0, scale: 1, stretch: 0, tilt: 0, x: 0, y: 0,
   };
 
   constructor(initial: Activity, seed = 0) {
@@ -133,7 +134,7 @@ export class Motion {
   setState(next: Activity): void {
     if (next === this.activity) return;
     this.activity = next;
-    this.beatPhase = 0;
+    this.breathPhase = 0;
     if (!this.reduced) this.pop.v += 5.5; // a small breath marks the change even at 22 px
   }
 
@@ -200,12 +201,13 @@ export class Motion {
     f.level = Math.max(0, lerp(this.level, this.swell.x, still));
     this.pushHistory(dt, this.level);
 
-    // Attention: a double beat, then a rest; a ring leaves the body with the second beat.
-    this.beatPhase = (this.beatPhase + dt / 2.4) % 1;
-    const p = this.beatPhase;
-    const beat = bump(p, 0.06, 0.05) * 0.6 + bump(p, 0.19, 0.07);
-    f.ring = clamp01((p - 0.17) / 0.62);
-    f.ringAmount = act.beat * still * smooth(p, 0.16, 0.22);
+    // Attention: a long breath in, harder and harder, then a small gulp as it lands.
+    this.breathPhase = (this.breathPhase + dt / 2.8) % 1;
+    const p = this.breathPhase;
+    const inhale = smooth(p, 0, 0.68) * (1 - smooth(p, 0.72, 0.95));
+    const gulp = bump(p, 0.84, 0.07);
+    f.pull = act.pull * (this.reduced ? 0.5 : 0.45 + 0.55 * inhale);
+    f.pullPhase = (f.pullPhase + dt * act.pull * (0.35 + 1.1 * inhale) * (this.reduced ? 0.15 : 1)) % PHASE_WRAP;
 
     this.hopPhase = (this.hopPhase + dt * 1.25 * tempo) % 1;
     this.rockPhase = (this.rockPhase + dt * 1.1 * tempo) % 1;
@@ -216,7 +218,7 @@ export class Motion {
     const rock = Math.sin(this.rockPhase * TURN) * feel.rock * still;
     const breath = Math.sin(f.time * 1.45 * (0.6 + 0.4 * feel.tempo)) * 0.02 * (1 - f.level) * still;
 
-    f.scale = act.scale * feel.scale * (1 + breath + 0.11 * f.level + 0.07 * act.beat * beat * still + 0.16 * this.pop.x);
+    f.scale = act.scale * feel.scale * (1 + breath + 0.11 * f.level + act.pull * (0.07 * gulp - 0.06 * inhale) * still + 0.16 * this.pop.x);
     f.stretch = hop * (air * 0.07 - land * 0.13) - feel.sag * 0.6;
     f.tilt = feel.tilt * (1 + 0.35 * Math.sin(f.time * 1.3) * still) + rock * 0.22;
     f.x = rock * 0.07 + feel.tilt * 0.1 * Math.sin(f.time * 0.65) * still;

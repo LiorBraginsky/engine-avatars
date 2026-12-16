@@ -48,6 +48,14 @@ Piece place(vec3 d, vec4 seed, float angle, Nature nature){
     float lead = pow(0.5 + 0.5*cos(a - uOrbitPhase*2.0), 4.0); // a bright stretch runs ahead
     crest = mix(crest, 0.25 + 0.75*lead, joins);
   }
+  // Attention: the face that looks at you sinks into a funnel that turns and swallows the surface.
+  float sink = 0.0;
+  if (uPull > 0.01 && p.z > 0.0) {
+    float away = length(p.xy);
+    sink = uPull*exp(-away*away*4.5)*smoothstep(0.0, 0.5, p.z);
+    p.xy *= rot(-sink*1.7)*(1.0 - 0.62*sink);
+    p.z -= sink*0.75;
+  }
   p.xy = rot(-uTilt)*(p.xy*uStretch);
 
   Piece o;
@@ -57,6 +65,7 @@ Piece place(vec3 d, vec4 seed, float angle, Nature nature){
   o.col = mix(uA, uB, smoothstep(-0.25, 0.25, n + 0.2*d.x));
   o.col = mix(o.col, uC, pow(crest, 3.0)*0.75);
   o.col *= mix(0.9 + 0.8*crest + v, 0.80, uLight);
+  o.col = mix(o.col, uC, sink*0.5);
   float depth = p.z*0.5 + 0.5;
   o.alpha = mix(0.12, 1.0, smoothstep(0.1, 0.9, depth))*mix(nature.quiet, 1.0, crest);
   o.alpha *= mix(smoothstep(0.62, 0.95, depth)*0.6, 1.0, uDetail); // no crumbs on an icon's outline

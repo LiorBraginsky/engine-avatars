@@ -54,7 +54,7 @@ function createStage(): typeof shared {
     uEnergy: { value: 0 }, uWobble: { value: 0 }, uFreq: { value: 1 }, uSharp: { value: 0 }, uSwirl: { value: 0 },
     uOrbit: { value: 0 }, uSpark: { value: 0 },
     uForm: { value: new Vector3(1, 0, 0) }, uWave: { value: 0 }, uWaveFreq: { value: 1 }, uDir: { value: 0 }, uFocus: { value: 0 }, uBright: { value: 1 },
-    uLevel: { value: 0 }, uRing: { value: 0 }, uRingAmount: { value: 0 },
+    uLevel: { value: 0 }, uPull: { value: 0 }, uPullPhase: { value: 0 },
     uHistory: { value: new Float32Array(HISTORY) },
     uRadius: { value: 0.6 }, uPx: { value: 0.01 }, uDetail: { value: 1 }, uLight: { value: 0 }, uTilt: { value: 0 },
     uOffset: { value: new Vector2() }, uStretch: { value: new Vector2(1, 1) },
@@ -119,8 +119,8 @@ function createStage(): typeof shared {
       u.uFocus.value = f.focus;
       u.uBright.value = f.brightness;
       u.uLevel.value = f.level;
-      u.uRing.value = f.ring;
-      u.uRingAmount.value = f.ringAmount;
+      u.uPull.value = f.pull;
+      u.uPullPhase.value = f.pullPhase;
       kit.prepare?.(detail, px);
 
       renderer.setViewport(0, 0, px, px);

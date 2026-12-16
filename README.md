@@ -11,7 +11,8 @@ There are two orbs, designed for 76 and 140 px:
 - **Weave**: a turning globe wrapped in wavy lines that cross diagonally. Their depth and pitch follow the state
   and the voice.
 
-In both, the form winds up while thinking, and a third of it peels off into a ring while working.
+In both, the form winds up while thinking, a third of it peels off into a ring while working, and for attention it draws
+the light around it in.
 
 ## Run it
 

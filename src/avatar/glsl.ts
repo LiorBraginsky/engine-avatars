@@ -5,7 +5,7 @@ export const COMMON = /* glsl */ `
 precision highp float;
 uniform float uTime, uSpin, uFlow, uTwist, uOrbitPhase;
 uniform float uEnergy, uWobble, uFreq, uSharp, uSwirl, uOrbit, uSpark, uDir, uFocus, uBright;
-uniform float uLevel, uRing, uRingAmount;
+uniform float uLevel, uPull, uPullPhase;
 uniform float uHistory[${HISTORY}];
 uniform float uRadius;  // body radius, 1.0 = half the canvas
 uniform float uPx;      // one device pixel in the same units
@@ -66,7 +66,7 @@ export const QUAD_VERT = /* glsl */ `
 varying vec2 vUv;
 void main(){ vUv = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-/** Glow, attention ring and the curious light. Drawn twice: behind the body, then in front. */
+/** Glow, the streams drawn in by attention and the curious light. Drawn twice: behind the body, then in front. */
 export const AURA_FRAG = /* glsl */ `
 ${COMMON}
 uniform float uFront;
@@ -105,13 +105,19 @@ void main(){
   float glow = exp(-out_*mix(3.6, 2.5, uLevel))*(0.12 + 0.42*uEnergy + 0.55*w);
   float turn = atan(p.y, p.x + 1e-5);
   vec3 col = mix(uA, uB, 0.5 + 0.5*sin(turn + uSpin + uFlow*0.4));
-  float a = glow*mix(0.62, 0.5, uLight)*smoothstep(0.35, 1.0, d/uRadius);
+  float a = glow*mix(0.62, 0.5, uLight);
 
-  float at = uRadius + uRing*(1.0 - uRadius)*0.95;
-  float rd = (d - at)/mix(0.07, 0.03, uDetail);
-  float ring = exp(-rd*rd)*uRingAmount*pow(1.0 - uRing, 1.3);
-  col = mix(col, mix(uC, uA, uLight*0.8), clamp(ring*1.4, 0.0, 1.0));
-  a = (a + ring*0.85)*fade;
+  if (uPull > 0.01) { // streams of light bend towards the body and speed up as they fall in
+    float far = clamp(out_, 0.0, 1.0);
+    float bend = turn + 1.1*far;
+    float fall = pow(far, 0.7)*1.5 + uPullPhase;
+    float n = noise(vec3(cos(bend)*5.5, sin(bend)*5.5, fall)) + 0.5*noise(vec3(cos(bend)*12.0, sin(bend)*12.0, fall*1.4 + 7.0));
+    float stream = smoothstep(0.06, 0.42, n)*smoothstep(1.0, 0.25, far)*smoothstep(0.88, 1.0, d/uRadius);
+    float k = stream*uPull;
+    col = mix(col, mix(uC, uA, 0.4 + uLight*0.4)*1.15, clamp(k*1.1, 0.0, 1.0));
+    a = mix(a, a*0.55, uPull) + k*0.85;
+  }
+  a *= fade*smoothstep(0.35, 1.0, d/uRadius);
 
   a += c.y*(1.0 - a);
   col = mix(col, spark*1.3, clamp(c.y*1.5, 0.0, 1.0));
