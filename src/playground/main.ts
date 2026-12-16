@@ -10,7 +10,6 @@ interface Settings {
   orb: Orb;
   state: Activity;
   mood: Mood;
-  intensity: number;
   level: number;
   source: LevelSource;
   theme: Theme;
@@ -20,7 +19,7 @@ interface Settings {
 /** Rename to make everyone start from DEFAULTS again, e.g. when the focus of the work moves. */
 const KEY = "engine-avatars:weave";
 const DEFAULTS: Settings = {
-  view: "orb", orb: "weave", state: "idle", mood: "neutral", intensity: 0.8, level: 0, source: "manual",
+  view: "orb", orb: "weave", state: "idle", mood: "neutral", level: 0, source: "manual",
   theme: matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark",
   reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
 };
@@ -28,6 +27,8 @@ const VIEWS = ["both", "orb", "states", "moods"] as const satisfies readonly Vie
 /** The two sizes the orb is designed for. */
 const LARGE = 140;
 const SMALL = 76;
+/** How strongly moods are shown. Engine may pass any strength from 0 to 1. */
+const MOOD_STRENGTH = 0.8;
 /** Bigger than it will ever ship, to judge the detail. */
 const CLOSE_UP = 340;
 
@@ -60,7 +61,7 @@ function orb(size: number, fixed?: { state?: Activity; mood?: Mood; orb?: Orb })
     onStop: () => canvas.classList.add("lost"),
   });
   if (handle === null) return el("span", { class: "lost", text: "No WebGL" });
-  handle.setMood(fixed?.mood ?? s.mood, s.intensity);
+  handle.setMood(fixed?.mood ?? s.mood, MOOD_STRENGTH);
   placed.push({ handle, fixed: fixed ?? {} });
   return canvas;
 }
@@ -114,10 +115,10 @@ function segmented<T extends string>(label: string, key: keyof Settings, values:
     })));
 }
 
-function slider(label: string, key: "intensity" | "level"): HTMLElement {
-  const input = el("input", { attrs: { type: "range", min: "0", max: "1", step: "0.01", "data-slider": key, "aria-label": label } });
-  input.addEventListener("input", () => set(key === "level" ? { level: input.valueAsNumber, source: "manual" } : { intensity: input.valueAsNumber }));
-  return el("div", { class: "slider" }, el("label", { text: label }), input);
+function levelSlider(): HTMLElement {
+  const input = el("input", { attrs: { type: "range", min: "0", max: "1", step: "0.01", "data-slider": "level", "aria-label": "Level" } });
+  input.addEventListener("input", () => set({ level: input.valueAsNumber, source: "manual" }));
+  return el("div", { class: "slider" }, el("label", { text: "Level" }), input);
 }
 
 function controls(): HTMLElement {
@@ -133,9 +134,9 @@ function controls(): HTMLElement {
       toggle("theme", "Light", () => set({ theme: s.theme === "light" ? "dark" : "light" })),
     ),
     el("div", { class: "row" }, segmented("State", "state", ACTIVITIES, (i) => String(i + 1))),
-    el("div", { class: "row" }, segmented("Mood", "mood", MOODS, (i) => `Shift ${i + 1}`), slider("Intensity", "intensity")),
+    el("div", { class: "row" }, segmented("Mood", "mood", MOODS, (i) => `Shift ${i + 1}`)),
     el("div", { class: "row" },
-      slider("Level", "level"),
+      levelSlider(),
       toggle("voice", "Simulated voice", () => set({ source: s.source === "voice" ? "manual" : "voice" })),
       // The single-file page is viewed in a frame that cannot use the microphone.
       ...(import.meta.env.MODE === "artifact" ? [] : [toggle("mic", "Microphone", () => void toggleMic())]),
@@ -203,10 +204,9 @@ function sync(): void {
   }
   const on: Record<string, boolean> = { tour: tour !== undefined, reduced: s.reduced, theme: s.theme === "light", voice: s.source === "voice", mic: s.source === "mic" };
   for (const b of document.querySelectorAll<HTMLElement>("[data-toggle]")) b.setAttribute("aria-pressed", String(on[b.dataset["toggle"]!]));
-  document.querySelector<HTMLInputElement>("[data-slider=intensity]")!.valueAsNumber = s.intensity;
   for (const { handle, fixed } of placed) {
     handle.setState(fixed.state ?? s.state);
-    handle.setMood(fixed.mood ?? s.mood, s.intensity);
+    handle.setMood(fixed.mood ?? s.mood, MOOD_STRENGTH);
     handle.setTheme(s.theme);
     handle.setReducedMotion(s.reduced);
   }
