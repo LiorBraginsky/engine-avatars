@@ -28,32 +28,50 @@ export interface ActivityLook {
   readonly beat: number;
   /** Where voice waves travel: -1 inwards (hearing), +1 outwards (talking). */
   readonly dir: number;
+  /** Swarm: what the pieces are. The three add up to 1. */
+  readonly dots: number;
+  readonly waves: number;
+  readonly dashes: number;
+  /** Weave: depth of the waves in radians, and how many fit on a line. */
+  readonly wave: number;
+  readonly waveFreq: number;
 }
+
+// Rest is dots, a voice is waves, thought is dashes.
+const DOTS = { dots: 1, waves: 0, dashes: 0 };
+const WAVES = { dots: 0, waves: 1, dashes: 0 };
+const DASHES = { dots: 0, waves: 0, dashes: 1 };
 
 export const ACTIVITY_LOOKS: Readonly<Record<Activity, ActivityLook>> = {
   idle: {
     colors: ["#5566ff", "#9a7bff", "#7fd8ff"],
     spin: 0.16, flow: 0.28, energy: 0.28, wobble: 0.018, scale: 1, swirl: 0, orbit: 0, beat: 0, dir: 0,
+    ...DOTS, wave: 0.075, waveFreq: 5.5,
   },
   listening: {
     colors: ["#0fa9d8", "#22dcb4", "#b9fff4"],
     spin: 0.22, flow: 0.5, energy: 0.55, wobble: 0.028, scale: 1.04, swirl: 0.15, orbit: 0, beat: 0, dir: -1,
+    ...WAVES, wave: 0.085, waveFreq: 7,
   },
   thinking: {
     colors: ["#ff6a3d", "#e23fb4", "#ffc65c"],
     spin: 1.05, flow: 0.95, energy: 0.65, wobble: 0.042, scale: 0.97, swirl: 1, orbit: 0, beat: 0, dir: 0,
+    ...DASHES, wave: 0.11, waveFreq: 7.5,
   },
   working: {
     colors: ["#4a3cf5", "#d957d0", "#5fd4ff"],
     spin: 0.7, flow: 0.6, energy: 0.55, wobble: 0.014, scale: 0.92, swirl: 0.55, orbit: 1, beat: 0, dir: 0,
+    ...DASHES, wave: 0.035, waveFreq: 15,
   },
   speaking: {
     colors: ["#ff4f74", "#ff9a5a", "#ffc4e6"],
     spin: 0.35, flow: 0.75, energy: 0.75, wobble: 0.036, scale: 1.02, swirl: 0.1, orbit: 0, beat: 0, dir: 1,
+    ...WAVES, wave: 0.12, waveFreq: 6,
   },
   attention: {
     colors: ["#ffa51f", "#ff7a3a", "#fff0b8"],
     spin: 0.2, flow: 0.35, energy: 0.8, wobble: 0.016, scale: 1, swirl: 0, orbit: 0, beat: 1, dir: 0,
+    ...DOTS, wave: 0.11, waveFreq: 4.5,
   },
 };
 

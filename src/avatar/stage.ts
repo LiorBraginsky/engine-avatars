@@ -7,12 +7,15 @@
  */
 import { Vector2, Vector3, WebGLRenderer } from "three";
 import { HISTORY, type Frame } from "./motion";
-import type { Kit } from "./kit";
+import type { Kit, Uniforms } from "./kit";
 import { swarmKit } from "./swarm";
-import type { Form } from "./types";
+import type { Orb } from "./types";
+import { weaveKit } from "./weave";
+
+const KITS: Readonly<Record<Orb, (u: Uniforms) => Kit>> = { swarm: swarmKit, weave: weaveKit };
 
 export interface Stage {
-  draw(to: CanvasRenderingContext2D, form: Form, frame: Frame, light: number, cssPx: number): void;
+  draw(to: CanvasRenderingContext2D, orb: Orb, frame: Frame, light: number, cssPx: number): void;
   release(): void;
 }
 
@@ -49,14 +52,15 @@ function createStage(): typeof shared {
   const u = {
     uTime: { value: 0 }, uSpin: { value: 0 }, uFlow: { value: 0 }, uTwist: { value: 0 }, uOrbitPhase: { value: 0 },
     uEnergy: { value: 0 }, uWobble: { value: 0 }, uFreq: { value: 1 }, uSharp: { value: 0 }, uSwirl: { value: 0 },
-    uOrbit: { value: 0 }, uSpark: { value: 0 }, uDir: { value: 0 }, uFocus: { value: 0 }, uBright: { value: 1 },
+    uOrbit: { value: 0 }, uSpark: { value: 0 },
+    uForm: { value: new Vector3(1, 0, 0) }, uWave: { value: 0 }, uWaveFreq: { value: 1 }, uDir: { value: 0 }, uFocus: { value: 0 }, uBright: { value: 1 },
     uLevel: { value: 0 }, uRing: { value: 0 }, uRingAmount: { value: 0 },
     uHistory: { value: new Float32Array(HISTORY) },
     uRadius: { value: 0.6 }, uPx: { value: 0.01 }, uDetail: { value: 1 }, uLight: { value: 0 }, uTilt: { value: 0 },
     uOffset: { value: new Vector2() }, uStretch: { value: new Vector2(1, 1) },
     uA: { value: new Vector3() }, uB: { value: new Vector3() }, uC: { value: new Vector3() },
   };
-  const kits = new Map<Form, Kit>();
+  const kits = new Map<Orb, Kit>();
 
   const free = (): void => {
     surface.removeEventListener("webglcontextlost", onContextLost);
@@ -73,9 +77,9 @@ function createStage(): typeof shared {
   surface.addEventListener("webglcontextlost", onContextLost);
 
   const stage: Stage = {
-    draw(to, form, f, light, cssPx) {
-      let kit = kits.get(form);
-      if (kit === undefined) kits.set(form, (kit = swarmKit(form, u)));
+    draw(to, orb, f, light, cssPx) {
+      let kit = kits.get(orb);
+      if (kit === undefined) kits.set(orb, (kit = KITS[orb](u)));
       const px = Math.min(to.canvas.width, to.canvas.height);
       if (px > side) {
         side = px; // only ever grows: resizing reallocates the drawing buffer
@@ -108,6 +112,9 @@ function createStage(): typeof shared {
       u.uSwirl.value = f.swirl;
       u.uOrbit.value = f.orbit;
       u.uSpark.value = f.spark;
+      u.uForm.value.set(f.dots, f.waves, f.dashes);
+      u.uWave.value = f.wave;
+      u.uWaveFreq.value = f.waveFreq;
       u.uDir.value = f.dir;
       u.uFocus.value = f.focus;
       u.uBright.value = f.brightness;

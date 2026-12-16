@@ -1,13 +1,13 @@
-import { ACTIVITIES, FORMS, MOODS, mountAvatar, type Activity, type AvatarHandle, type Form, type Mood, type Theme } from "../avatar";
+import { ACTIVITIES, MOODS, mountAvatar, ORBS, type Activity, type AvatarHandle, type Mood, type Orb, type Theme } from "../avatar";
 import { el } from "./dom";
 import { fakeVoice, type LevelSource, type Mic, openMic, smoothLevel } from "./level";
 import "./style.css";
 
-type View = "forms" | "orb" | "states" | "moods";
+type View = "both" | "orb" | "states" | "moods";
 
 interface Settings {
   view: View;
-  form: Form;
+  orb: Orb;
   state: Activity;
   mood: Mood;
   intensity: number;
@@ -19,11 +19,11 @@ interface Settings {
 
 const KEY = "engine-avatars";
 const DEFAULTS: Settings = {
-  view: "forms", form: "dots", state: "idle", mood: "neutral", intensity: 0.8, level: 0, source: "manual",
+  view: "both", orb: "swarm", state: "idle", mood: "neutral", intensity: 0.8, level: 0, source: "manual",
   theme: matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark",
   reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
 };
-const VIEWS = ["forms", "orb", "states", "moods"] as const satisfies readonly View[];
+const VIEWS = ["both", "orb", "states", "moods"] as const satisfies readonly View[];
 /** The two sizes the orb is designed for. */
 const LARGE = 140;
 const SMALL = 76;
@@ -43,17 +43,17 @@ let placed: Placed[] = [];
 function load(): Settings {
   try {
     const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "{}") as Partial<Settings>;
-    return { ...DEFAULTS, ...saved, source: saved.source === "voice" ? "voice" : "manual", view: VIEWS.find((v) => v === saved.view) ?? "forms" };
+    return { ...DEFAULTS, ...saved, source: saved.source === "voice" ? "voice" : "manual", view: VIEWS.find((v) => v === saved.view) ?? "both" };
   } catch {
     return { ...DEFAULTS };
   }
 }
 
-function orb(size: number, fixed?: { state?: Activity; mood?: Mood; form?: Form }): HTMLElement {
+function orb(size: number, fixed?: { state?: Activity; mood?: Mood; orb?: Orb }): HTMLElement {
   const canvas = el("canvas", { class: "orb" });
   canvas.style.width = canvas.style.height = `${size}px`;
   const handle = mountAvatar(canvas, {
-    form: fixed?.form ?? s.form, initial: fixed?.state ?? s.state, theme: s.theme, reducedMotion: s.reduced,
+    orb: fixed?.orb ?? s.orb, initial: fixed?.state ?? s.state, theme: s.theme, reducedMotion: s.reduced,
     onStop: () => canvas.classList.add("lost"),
   });
   if (handle === null) return el("span", { class: "lost", text: "No WebGL" });
@@ -64,17 +64,16 @@ function orb(size: number, fixed?: { state?: Activity; mood?: Mood; form?: Form 
 
 // Views
 
-const ABOUT: Record<Form, string> = {
-  dots: "Motes drifting in currents",
-  waves: "Lines that rise like water",
-  dashes: "Strokes combed by the current",
-  threads: "Loops wound into a ball",
+const ABOUT: Record<Orb, string> = {
+  swarm: "Dots at rest, waves for a voice, dashes for thought",
+  weave: "A turning globe of crossing waves",
 };
 
-function formsView(): HTMLElement {
-  return el("main", { class: "states forms" }, ...FORMS.map((form) =>
-    el("button", { title: `Open ${form}`, on: { click: () => set({ view: "orb", form }) } },
-      orb(LARGE, { form }), orb(SMALL, { form }), el("b", { text: form }), el("span", { text: ABOUT[form] }))));
+function bothView(): HTMLElement {
+  return el("main", { class: "both" }, ...ORBS.map((kind) =>
+    el("button", { title: `Open ${kind}`, on: { click: () => set({ view: "orb", orb: kind }) } },
+      el("div", { class: "pair" }, orb(LARGE, { orb: kind }), orb(SMALL, { orb: kind })),
+      el("b", { text: kind }), el("span", { text: ABOUT[kind] }))));
 }
 
 function orbView(): HTMLElement {
@@ -125,7 +124,7 @@ function controls(): HTMLElement {
   return el("footer", {},
     el("div", { class: "row" },
       segmented("View", "view", VIEWS),
-      segmented("Form", "form", FORMS),
+      segmented("Orb", "orb", ORBS),
       el("div", { class: "spacer" }),
       toggle("tour", "Play a conversation", () => (tour ? stopTour() : startTour())),
       toggle("reduced", "Reduced motion", () => set({ reduced: !s.reduced })),
@@ -191,7 +190,7 @@ function set(next: Partial<Settings>): void {
     mic?.stop();
     mic = undefined;
   }
-  if (before.view !== s.view || (before.form !== s.form && s.view !== "forms")) render();
+  if (before.view !== s.view || (before.orb !== s.orb && s.view !== "both")) render();
   sync();
 }
 
@@ -214,7 +213,7 @@ function sync(): void {
 function render(): void {
   for (const p of placed) p.handle.destroy();
   placed = [];
-  const view = { forms: formsView, orb: orbView, states: statesView, moods: moodsView }[s.view]();
+  const view = { both: bothView, orb: orbView, states: statesView, moods: moodsView }[s.view]();
   document.querySelector("main")!.replaceWith(view);
 }
 

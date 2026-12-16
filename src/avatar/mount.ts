@@ -21,7 +21,7 @@ export function mountAvatar(canvas: HTMLCanvasElement, opts: AvatarOptions = {})
   const stage = joinStage(() => stop());
   if (stage === null) return null;
 
-  const form = opts.form ?? "dots";
+  const orb = opts.orb ?? "swarm";
   const motion = new Motion(opts.initial ?? "idle", Math.random());
   motion.reduced = opts.reducedMotion ?? false;
   let lightGoal = opts.theme === "light" ? 1 : 0;
@@ -77,7 +77,7 @@ export function mountAvatar(canvas: HTMLCanvasElement, opts: AvatarOptions = {})
       canvas.width = w;
       canvas.height = h;
     }
-    stage!.draw(ctx!, form, motion.step(dt / 1000), light, size);
+    stage!.draw(ctx!, orb, motion.step(dt / 1000), light, size);
     if (!drawn) {
       drawn = true;
       opts.onFirstDraw?.();

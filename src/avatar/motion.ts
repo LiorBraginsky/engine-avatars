@@ -22,6 +22,8 @@ const TURN = Math.PI * 2;
 
 type Vec = Record<string, number>;
 
+const SLOW: ReadonlySet<string> = new Set(["dots", "waves", "dashes", "wave", "waveFreq"]);
+
 const ACTIVITY_VECS = vecs(ACTIVITIES, (k) => {
   const { colors: _colors, ...rest } = ACTIVITY_LOOKS[k];
   return rest;
@@ -56,6 +58,11 @@ export interface Frame {
   swirl: number;
   orbit: number;
   spark: number;
+  dots: number;
+  waves: number;
+  dashes: number;
+  wave: number;
+  waveFreq: number;
   dir: number;
   focus: number;
   brightness: number;
@@ -110,7 +117,7 @@ export class Motion {
   readonly frame: Frame = {
     time: 0, a: [0, 0, 0], b: [0, 0, 0], c: [0, 0, 0],
     spin: 0, flow: 0, twist: 0, orbitPhase: 0, energy: 0, wobble: 0, freq: 1, sharp: 0, swirl: 0, orbit: 0, spark: 0,
-    dir: 0, focus: 0, brightness: 1, level: 0, history: new Float32Array(HISTORY),
+    dots: 1, waves: 0, dashes: 0, wave: 0, waveFreq: 1, dir: 0, focus: 0, brightness: 1, level: 0, history: new Float32Array(HISTORY),
     ring: 0, ringAmount: 0, scale: 1, stretch: 0, tilt: 0, x: 0, y: 0,
   };
 
@@ -178,6 +185,11 @@ export class Motion {
     f.swirl = act.swirl;
     f.orbit = act.orbit;
     f.spark = feel.spark;
+    f.dots = act.dots;
+    f.waves = act.waves;
+    f.dashes = act.dashes;
+    f.wave = act.wave * (feel.wobbleMul + feel.wobbleAdd * 9) * (this.reduced ? 0.6 : 1);
+    f.waveFreq = act.waveFreq * (feel.freq / MOOD_LOOKS.neutral.freq);
     f.dir = act.dir;
     f.focus = feel.focus;
     f.brightness = feel.brightness;
@@ -213,7 +225,9 @@ export class Motion {
   }
 
   private approach(kAct: number, kHighlight: number, kSecondary: number, kMood: number): void {
-    blend(this.act, ACTIVITY_VECS[this.activity], kAct);
+    const goalAct = ACTIVITY_VECS[this.activity];
+    // Changing form is a journey for every piece, so it takes longer than changing colour.
+    for (const key in this.act) this.act[key] = lerp(this.act[key]!, goalAct[key]!, SLOW.has(key) ? kSecondary : kAct);
     // Colours arrive one after another, light first: the change flows instead of cross-fading.
     const to = PALETTES[this.activity];
     const rates = [kAct, kSecondary, kHighlight];
@@ -254,9 +268,6 @@ export class Motion {
   }
 }
 
-function blend(cur: Vec, to: Vec, k: number): void {
-  for (const key in cur) cur[key] = lerp(cur[key]!, to[key]!, k);
-}
 export function clamp01(v: number): number {
   return v > 0 ? Math.min(1, v) : 0; // NaN becomes 0
 }

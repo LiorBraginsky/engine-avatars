@@ -20,9 +20,13 @@ figcaption { color: var(--dim); font-size: 12px; }
 .orbs { align-content: center; gap: 48px; }
 .pair { display: flex; align-items: center; justify-content: center; gap: 72px; }
 .small { gap: 40px; }
+.both { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-content: center; gap: 40px 16px; }
+.both button { display: grid; justify-items: center; gap: 8px; }
+.both .pair { gap: 28px; margin-bottom: 12px; }
+.both b { font-size: 17px; font-weight: 600; text-transform: capitalize; }
+.both span { color: var(--dim); }
 .states { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-content: center; gap: 28px 8px; }
 .states button { display: grid; align-self: start; align-content: start; justify-items: center; gap: 12px; }
-.states span { color: var(--dim); margin-top: -8px; }
 .states b { font-weight: 500; text-transform: capitalize; }
 
 .matrix { justify-items: center; grid-template-columns: 76px repeat(8, 76px); gap: 6px 14px; justify-content: safe center; align-content: center; overflow-x: auto; }

@@ -8,9 +8,8 @@ export const MOODS = [
 ] as const;
 export type Mood = (typeof MOODS)[number];
 
-/** What the swarm is made of. */
-export const FORMS = ["dots", "waves", "dashes", "threads"] as const;
-export type Form = (typeof FORMS)[number];
+export const ORBS = ["swarm", "weave"] as const;
+export type Orb = (typeof ORBS)[number];
 
 export type Theme = "light" | "dark";
 
@@ -30,7 +29,7 @@ export interface AvatarHandle {
 
 export interface AvatarOptions {
   readonly initial?: Activity;
-  readonly form?: Form;
+  readonly orb?: Orb;
   readonly theme?: Theme;
   readonly reducedMotion?: boolean;
   /** After the first frame is on the canvas: hide your fallback only now. */

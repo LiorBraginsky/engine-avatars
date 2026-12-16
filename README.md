@@ -3,11 +3,15 @@
 Living avatars for **Engine**, a voice assistant for macOS. The first one is an orb that shows what the
 assistant is doing and how it feels, from a 22 px icon up. Built with Three.js and GLSL.
 
-![Four forms of the swarm in six states](docs/states.png)
+![Two orbs in six states](docs/states.png)
 
-The orb is a swarm: many small pieces that hold a shape together, designed for 76 and 140 px. Four forms are
-being explored: **dots**, **waves**, **dashes** and **threads**. They share one body, so every state works in
-each: the swarm winds into a spiral while thinking, and a third of it peels off into a ring while working.
+There are two orbs, designed for 76 and 140 px:
+
+- **Swarm**: thousands of pieces that change what they are. Dots at rest, waves for a voice, dashes for thought.
+- **Weave**: a turning globe wrapped in wavy lines that cross diagonally. Their depth and pitch follow the state
+  and the voice.
+
+In both, the form winds up while thinking, and a third of it peels off into a ring while working.
 
 ## Run it
 
@@ -36,7 +40,8 @@ listening, outwards while speaking.
 | `src/avatar/looks.ts` | Art direction as data: start here to change the character |
 | `src/avatar/motion.ts` | Easing, springs and phases: one frame of numbers, no DOM |
 | `src/avatar/glsl.ts` | Shared shader code: surface, voice waves, glow, orbiting light |
-| `src/avatar/swarm.ts` | The swarm and its four forms |
+| `src/avatar/body.ts` | What both orbs share: currents, voice waves, spiral, ring |
+| `src/avatar/swarm.ts`, `src/avatar/weave.ts` | The two orbs |
 | `src/avatar/stage.ts` | One WebGL context shared by every avatar on the page |
 | `src/avatar/mount.ts` | Frame loop, visibility, lifecycle |
 | `src/playground/` | The sandbox |
@@ -46,7 +51,7 @@ listening, outwards while speaking.
 ```ts
 import { mountAvatar } from "./avatar";
 
-const avatar = mountAvatar(canvas, { initial: "idle", form: "waves", theme: "dark", onStop: showFallback });
+const avatar = mountAvatar(canvas, { initial: "idle", orb: "swarm", theme: "dark", onStop: showFallback });
 avatar?.setState("speaking");
 avatar?.setMood("joyful", 0.6);
 avatar?.setLevel(0.4); // 0..1, every frame
