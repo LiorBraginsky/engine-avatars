@@ -111,11 +111,11 @@ void main(){
     float far = clamp(out_, 0.0, 1.0);
     float bend = turn + 1.1*far;
     float fall = pow(far, 0.7)*1.5 + uPullPhase;
-    float n = noise(vec3(cos(bend)*5.5, sin(bend)*5.5, fall)) + 0.5*noise(vec3(cos(bend)*12.0, sin(bend)*12.0, fall*1.4 + 7.0));
-    float stream = smoothstep(0.06, 0.42, n)*smoothstep(1.0, 0.25, far)*smoothstep(0.88, 1.0, d/uRadius);
+    float n = noise(vec3(cos(bend)*5.5, sin(bend)*5.5, fall)) + 0.25*noise(vec3(cos(bend)*12.0, sin(bend)*12.0, fall*1.4 + 7.0));
+    float stream = smoothstep(0.04, 0.5, n)*smoothstep(0.85, 0.1, far)*smoothstep(0.88, 1.0, d/uRadius);
     float k = stream*uPull;
     col = mix(col, mix(uC, uA, 0.4 + uLight*0.4)*1.15, clamp(k*1.1, 0.0, 1.0));
-    a = mix(a, a*0.55, uPull) + k*0.85;
+    a = mix(a, a*0.55, uPull) + k*0.42;
   }
   a *= fade*smoothstep(0.35, 1.0, d/uRadius);
 
