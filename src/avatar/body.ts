@@ -19,6 +19,7 @@ struct Nature {
   float quiet;  // how visible it stays between the currents
   float twist;  // how far the thinking vortex winds it
   float bumps;  // how many currents fit on the body: 1 as designed, less is wider
+  float sway;   // how far the body and the voice bend it out of round
 };
 
 vec3 turn(vec3 v); // how the orb turns its body: each orb brings its own
@@ -51,7 +52,7 @@ Piece place(vec3 rest, vec4 seed, Nature nature){
   float v = wave(clamp(1.0 - abs(d.y), 0.0, 1.0));
   float inner = step(0.86, seed.x)*(1.0 - 0.85*uFocus)*nature.loose;
   float shell = mix(1.0, 0.5 + 0.45*seed.y, inner);
-  float r = shell*(1.0 + surface(d*0.8*nature.bumps)*0.9 + crest*nature.raise*(0.4 + uEnergy) + v*(0.02 + 0.10*crest));
+  float r = shell*(1.0 + surface(d*0.8)*0.9*nature.sway + crest*nature.raise*(0.4 + uEnergy) + v*(0.02 + 0.10*crest*nature.sway));
   vec3 p = d;
   float open = 0.0;
   if (uShape > 0.003) { // working: it holds a form, then refolds into the next one from top to bottom

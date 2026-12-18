@@ -39,7 +39,7 @@ void main(){
 
 const VERT = /* glsl */ `
 ${BODY}
-uniform float uWave, uWaveFreq, uRelief, uBumps;
+uniform float uWave, uWaveFreq, uRelief, uBumps, uBumpHeight;
 uniform vec3 uForm;
 attribute vec4 seed;
 varying vec3 vCol;
@@ -65,7 +65,7 @@ Piece at(float t){ // position: longitude where the line crosses the equator, wa
   // The ripple pushes along the surface in both directions, so it stays a wave at any slope.
   lat -= lean*ripple*depth*0.8*ease*(1.0 + 1.5*v);
   vec3 d = vec3(cos(lon)*cos(lat), sin(lat), sin(lon)*cos(lat));
-  Piece o = place(d, seed, Nature(mix(0.015, 0.14, relief), 0.0, mix(0.03, 0.13, relief), mix(0.5, 0.3, relief), 0.3, bumps));
+  Piece o = place(d, seed, Nature(mix(0.015, 0.14*uBumpHeight, relief), 0.0, mix(0.03, 0.13, relief), mix(0.5, 0.3, relief), 0.3, bumps, mix(1.0, uBumpHeight, relief)));
   // Lines crowd together at the poles: let them fade there.
   o.alpha *= mix(smoothstep(0.02, 0.42, ease), 1.0, o.open);
   o.voice = v;

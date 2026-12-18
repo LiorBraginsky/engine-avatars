@@ -22,7 +22,7 @@ const TURN = Math.PI * 2;
 
 type Vec = Record<string, number>;
 
-const SLOW: ReadonlySet<string> = new Set(["dots", "waves", "dashes", "wave", "waveFreq", "bumps", "shape"]);
+const SLOW: ReadonlySet<string> = new Set(["dots", "waves", "dashes", "wave", "waveFreq", "bumps", "bumpHeight", "shape"]);
 
 const ACTIVITY_VECS = vecs(ACTIVITIES, (k) => {
   const { colors: _colors, ...rest } = ACTIVITY_LOOKS[k];
@@ -66,6 +66,7 @@ export interface Frame {
   wave: number;
   waveFreq: number;
   bumps: number;
+  bumpHeight: number;
   dir: number;
   focus: number;
   brightness: number;
@@ -121,7 +122,7 @@ export class Motion {
   readonly frame: Frame = {
     time: 0, a: [0, 0, 0], b: [0, 0, 0], c: [0, 0, 0],
     spin: 0, flow: 0, twist: 0, orbitPhase: 0, energy: 0, wobble: 0, freq: 1, sharp: 0, swirl: 0, shape: 0, shapePhase: 0, spark: 0,
-    dots: 1, waves: 0, dashes: 0, wave: 0, waveFreq: 1, bumps: 1, dir: 0, focus: 0, brightness: 1, level: 0, history: new Float32Array(HISTORY),
+    dots: 1, waves: 0, dashes: 0, wave: 0, waveFreq: 1, bumps: 1, bumpHeight: 1, dir: 0, focus: 0, brightness: 1, level: 0, history: new Float32Array(HISTORY),
     pull: 0, pullPhase: 0, scale: 1, stretch: 0, tilt: 0, x: 0, y: 0,
   };
 
@@ -196,6 +197,7 @@ export class Motion {
     f.wave = act.wave * (feel.wobbleMul + feel.wobbleAdd * 9) * (this.reduced ? 0.6 : 1);
     f.waveFreq = act.waveFreq * (feel.freq / MOOD_LOOKS.neutral.freq);
     f.bumps = act.bumps;
+    f.bumpHeight = act.bumpHeight;
     f.dir = act.dir;
     f.focus = feel.focus;
     f.brightness = feel.brightness;
