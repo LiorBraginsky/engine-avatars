@@ -17,9 +17,9 @@ interface Settings {
 }
 
 /** Rename to make everyone start from DEFAULTS again, e.g. when the focus of the work moves. */
-const KEY = "engine-avatars:mix";
+const KEY = "engine-avatars:mosaic";
 const DEFAULTS: Settings = {
-  view: "voice", orb: "mix", state: "speaking", mood: "neutral", level: 0, source: "voice",
+  view: "voice", orb: "mosaic", state: "speaking", mood: "neutral", level: 0, source: "voice",
   theme: matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark",
   reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
 };
@@ -73,6 +73,7 @@ const ABOUT: Record<Orb, string> = {
   swarm: "Dots at rest, waves for a voice, dashes for thought",
   weave: "A turning globe of crossing waves",
   mix: "Weave's lines on Swarm's heaving surface",
+  mosaic: "Mix, with blots of dots and dashes",
 };
 
 /** The two voice states side by side: hearing draws the waves in, talking sends them out. */

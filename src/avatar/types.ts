@@ -8,7 +8,7 @@ export const MOODS = [
 ] as const;
 export type Mood = (typeof MOODS)[number];
 
-export const ORBS = ["swarm", "weave", "mix"] as const;
+export const ORBS = ["swarm", "weave", "mix", "mosaic"] as const;
 export type Orb = (typeof ORBS)[number];
 
 export type Theme = "light" | "dark";

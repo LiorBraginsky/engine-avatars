@@ -12,7 +12,7 @@ import { swarmKit } from "./swarm";
 import type { Orb } from "./types";
 import { weaveKit } from "./weave";
 
-const KITS: Readonly<Record<Orb, (u: Uniforms) => Kit>> = { swarm: swarmKit, weave: weaveKit, mix: (u) => weaveKit(u, 1) };
+const KITS: Readonly<Record<Orb, (u: Uniforms) => Kit>> = { swarm: swarmKit, weave: weaveKit, mix: (u) => weaveKit(u, { relief: 1 }), mosaic: (u) => weaveKit(u, { relief: 1, mosaic: true }) };
 
 export interface Stage {
   draw(to: CanvasRenderingContext2D, orb: Orb, frame: Frame, light: number, cssPx: number): void;

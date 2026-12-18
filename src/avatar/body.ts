@@ -24,6 +24,26 @@ struct Nature {
 
 vec3 turn(vec3 v); // how the orb turns its body: each orb brings its own
 
+// The turning globe that Weave, Mix and Mosaic share.
+uniform float uRelief, uBumps, uBumpHeight, uMosaic;
+uniform vec3 uForm;
+vec3 globe(vec3 v){
+  v.xz *= rot(uSpin*2.0);
+  v.yz *= rot(0.38);
+  v.xy *= rot(-0.20);
+  return v;
+}
+Nature globeNature(){
+  float relief = uRelief*uForm.y;
+  return Nature(mix(0.015, 0.14*uBumpHeight, relief), 0.0, mix(0.03, 0.13, relief), mix(0.5, 0.3, relief), 0.3,
+    mix(1.0, uBumps, relief), mix(1.0, uBumpHeight, relief));
+}
+// Mosaic: what covers the surface here. 0 lines, towards 1 dots, towards -1 dashes. The blots wander slowly.
+float blot(vec3 rest){
+  float n = noise(rest*1.45 + vec3(uFlow*0.13, -uFlow*0.10, 4.0));
+  return sign(n)*smoothstep(0.06, 0.17, abs(n));
+}
+
 // Working forms, each a way to fold the unit sphere: 0 torus, 1 cube, 2 hourglass, 3 diamond.
 // w says whether its poles are open, so lines do not crowd there.
 vec4 form(vec3 d, float which){

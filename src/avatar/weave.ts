@@ -6,11 +6,13 @@
  * the whole weave refolds from one form into the next.
  *
  * With `relief` it becomes the Mix orb: for a voice, the lines ride the heaving surface of Swarm's waves.
+ * With `mosaic` on top, the lines break up in wandering blots of Swarm's dots and dashes.
  */
 import { type BufferGeometry, Camera, Mesh, Scene, type ShaderMaterial } from "three";
 import { BODY, pieceMaterial, random, Strips } from "./body";
 import { COMMON } from "./glsl";
 import { auraMeshes, coverGeometry, coverMesh, type Kit, type Uniforms } from "./kit";
+import { swarmPieces } from "./swarm";
 
 /** A dark glass ball under the lines, so they read as lying on something solid. */
 const BALL = /* glsl */ `
@@ -39,18 +41,12 @@ void main(){
 
 const VERT = /* glsl */ `
 ${BODY}
-uniform float uWave, uWaveFreq, uRelief, uBumps, uBumpHeight;
-uniform vec3 uForm;
+uniform float uWave, uWaveFreq;
 attribute vec4 seed;
 varying vec3 vCol;
 varying float vAlpha, vSide, vHalf;
 
-vec3 turn(vec3 v){
-  v.xz *= rot(uSpin*2.0);
-  v.yz *= rot(0.38);
-  v.xy *= rot(-0.20);
-  return v;
-}
+vec3 turn(vec3 v){ return globe(v); }
 Piece at(float t){ // position: longitude where the line crosses the equator, way it leans, side
   float relief = uRelief*uForm.y; // the surface does the waving, so the lines themselves ripple less
   float depth = uWave*(1.0 - 0.45*relief);
@@ -65,7 +61,8 @@ Piece at(float t){ // position: longitude where the line crosses the equator, wa
   // The ripple pushes along the surface in both directions, so it stays a wave at any slope.
   lat -= lean*ripple*depth*0.8*ease*(1.0 + 1.5*v);
   vec3 d = vec3(cos(lon)*cos(lat), sin(lat), sin(lon)*cos(lat));
-  Piece o = place(d, seed, Nature(mix(0.015, 0.14*uBumpHeight, relief), 0.0, mix(0.03, 0.13, relief), mix(0.5, 0.3, relief), 0.3, bumps, mix(1.0, uBumpHeight, relief)));
+  Piece o = place(d, seed, globeNature());
+  if (uMosaic > 0.5) o.alpha *= 1.0 - smoothstep(0.25, 0.75, abs(blot(d))); // lines make room for dots and dashes
   // Lines crowd together at the poles: let them fade there.
   o.alpha *= mix(smoothstep(0.02, 0.42, ease), 1.0, o.open);
   o.voice = v;
@@ -107,8 +104,8 @@ function lines(each: number): BufferGeometry {
   return strips.build();
 }
 
-export function weaveKit(shared: Uniforms, relief = 0): Kit {
-  const uniforms = { ...shared, uRelief: { value: relief } };
+export function weaveKit(shared: Uniforms, { relief = 0, mosaic = false } = {}): Kit {
+  const uniforms = { ...shared, uRelief: { value: relief }, uMosaic: { value: mosaic ? 1 : 0 } };
   const scene = new Scene();
   const cover = coverGeometry();
   const uMote = { value: 1 };
@@ -118,10 +115,13 @@ export function weaveKit(shared: Uniforms, relief = 0): Kit {
   pieces.renderOrder = 6;
   const ball = coverMesh(cover, BALL, uniforms, 5);
   const [back, front] = auraMeshes(cover, uniforms);
+  const blots = mosaic ? swarmPieces(uniforms) : undefined;
   scene.add(back, ball, pieces, front);
+  if (blots) scene.add(blots.mesh);
   return {
     scene, camera: new Camera(), radius: [0.78, 0.64],
     prepare(_detail, px) {
+      blots?.prepare(px);
       const each = Math.round(Math.min(36, 12 + px * 0.052) * (1 + 0.5 * relief));
       let g = sizes.get(each);
       if (g === undefined) sizes.set(each, (g = lines(each)));
@@ -129,6 +129,7 @@ export function weaveKit(shared: Uniforms, relief = 0): Kit {
       uMote.value = Math.max(1.15, 0.85 + px * 0.0036) * (1 - 0.15 * relief);
     },
     dispose() {
+      blots?.dispose();
       cover.dispose();
       for (const g of sizes.values()) g.dispose();
       for (const m of [back, ball, pieces, front]) (m.material as ShaderMaterial).dispose();
