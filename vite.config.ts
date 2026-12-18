@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from "vite";
+import { type BuildOptions, defineConfig, type Plugin } from "vite";
 
 /** `npm run build:artifact`: the whole playground as one HTML file that loads nothing. */
 function singleFile(): Plugin {
@@ -24,8 +24,16 @@ function singleFile(): Plugin {
   };
 }
 
+/** `npm run build:module`: what a host app embeds. Three.js is inside, so it needs nothing else. */
+const embeddable: BuildOptions = {
+  outDir: "avatars/orb",
+  emptyOutDir: false, // the previews and the readme live there too
+  rolldownOptions: { output: { minify: true } }, // Vite leaves whitespace in ES modules unless told
+  lib: { entry: "src/avatar/index.ts", formats: ["es"], fileName: () => "mount-avatar.js" },
+};
+
 export default defineConfig(({ mode }) => ({
   server: { port: 5199, strictPort: true, host: "localhost" },
   plugins: mode === "artifact" ? [singleFile()] : [],
-  build: mode === "artifact" ? { outDir: "dist-artifact" } : {},
+  build: mode === "artifact" ? { outDir: "dist-artifact" } : mode === "module" ? embeddable : {},
 }));

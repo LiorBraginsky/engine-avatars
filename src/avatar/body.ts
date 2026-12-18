@@ -1,45 +1,25 @@
-/** What both orbs share: where a piece of the surface is right now, and geometry helpers. */
-import { BufferAttribute, BufferGeometry, DoubleSide, type IUniform, ShaderMaterial } from "three";
+/** Where a piece of the surface is right now. Lines, dots and dashes all ask here, so they sit on one body. */
+import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, ShaderMaterial } from "three";
 import { COMMON } from "./glsl";
-import { OVER } from "./kit";
+import { OVER, type Uniforms } from "./kit";
 
-/**
- * GLSL `place()`: currents, voice waves, the spiral while thinking and the forms built while working.
- * Tuned per piece, because pieces can change character in mid-flight.
- */
+/** GLSL `place()`: currents, voice waves, the spiral while thinking and the forms built while working. */
 export const BODY = /* glsl */ `
 ${COMMON}
 uniform float uMote;
 
 struct Piece { vec3 p; vec3 col; float alpha; float crest; float voice; float open; };
-struct Nature {
-  float raise;  // how high the currents lift it
-  float loose;  // 1: may float inside the body
-  float drift;  // how far the currents carry it along the surface
-  float quiet;  // how visible it stays between the currents
-  float twist;  // how far the thinking vortex winds it
-  float bumps;  // how many currents fit on the body: 1 as designed, less is wider
-  float sway;   // how far the body and the voice bend it out of round
-};
-
-vec3 turn(vec3 v); // how the orb turns its body: each orb brings its own
-
-// The turning globe that Weave, Mix and Mosaic share.
-uniform float uRelief, uBumps, uBumpHeight, uMosaic;
-uniform vec3 uForm;
+uniform float uRelief, uBumps, uBumpHeight;
 uniform vec2 uBlots; // how much of the surface dots and dashes may take, 0..1 each
-vec3 globe(vec3 v){
+
+// How the globe turns and leans.
+vec3 turn(vec3 v){
   v.xz *= rot(uSpin*2.0);
   v.yz *= rot(0.38);
   v.xy *= rot(-0.20);
   return v;
 }
-Nature globeNature(){
-  float relief = uRelief*uForm.y;
-  return Nature(mix(0.015, 0.14*uBumpHeight, relief), 0.0, mix(0.03, 0.13, relief), mix(0.5, 0.3, relief), 0.3,
-    mix(1.0, uBumps, relief), mix(1.0, uBumpHeight, relief));
-}
-// Mosaic: what covers the surface here. 0 lines, towards 1 dots, towards -1 dashes. The blots wander slowly.
+// What covers the surface here. 0 lines, towards 1 dots, towards -1 dashes. The blots wander slowly.
 float blot(vec3 rest){
   float n = noise(rest*1.45 + vec3(uFlow*0.13, -uFlow*0.10, 4.0));
   float shore = 0.06 + 0.8*(1.0 - (n > 0.0 ? uBlots.x : uBlots.y)); // rises until the last blot is under water
@@ -59,22 +39,26 @@ vec4 form(vec3 d, float which){
   return vec4(d/pow(dot(pow(s, vec3(1.15)), vec3(1.0)), 1.0/1.15)*1.22, 0.0);
 }
 
-// rest: where it rests on the unit sphere. seed: four random numbers.
-Piece place(vec3 rest, vec4 seed, Nature nature){
+// rest: where it rests on the unit sphere.
+Piece place(vec3 rest){
+  // For a voice (uRelief) the currents lift the surface into waves and carry it further.
+  float raise = mix(0.015, 0.14*uBumpHeight, uRelief);
+  float drift = mix(0.03, 0.13, uRelief);
+  float quiet = mix(0.5, 0.3, uRelief); // how visible it stays between the currents
+  float bumps = mix(1.0, uBumps, uRelief);
+  float sway = mix(1.0, uBumpHeight, uRelief); // how far the body and the voice bend it out of round
   vec3 d = turn(rest);
-  d.xz *= rot(uSwirl*nature.twist*d.y*(1.5 + 0.5*sin(uTwist*1.6)));
-  d = normalize(d + nature.drift*vec3(noise(d*1.7 + uFlow*0.6), noise(d*1.7 + 9.0 - uFlow*0.5), noise(d*1.7 + 21.0)));
+  d.xz *= rot(uSwirl*0.3*d.y*(1.5 + 0.5*sin(uTwist*1.6)));
+  d = normalize(d + drift*vec3(noise(d*1.7 + uFlow*0.6), noise(d*1.7 + 9.0 - uFlow*0.5), noise(d*1.7 + 21.0)));
 
   // Currents run over the sphere as bright, raised ridges with dark water between them.
-  float n = noise(d*1.6*nature.bumps + vec3(0.0, uFlow*0.5, 0.0));
-  float current = sin((d.y*1.3 + n*2.6)*3.4*nature.bumps + uFlow*1.1);
+  float n = noise(d*1.6*bumps + vec3(0.0, uFlow*0.5, 0.0));
+  float current = sin((d.y*1.3 + n*2.6)*3.4*bumps + uFlow*1.1);
   float spiral = sin(atan(d.z, d.x + 1e-5)*2.0 + d.y*6.5 + n*1.5 - uFlow*2.2);
   float crest = smoothstep(mix(-0.35, 0.35, uFocus), 1.0, mix(current, spiral, uSwirl*0.85));
 
   float v = wave(clamp(1.0 - abs(d.y), 0.0, 1.0));
-  float inner = step(0.86, seed.x)*(1.0 - 0.85*uFocus)*nature.loose;
-  float shell = mix(1.0, 0.5 + 0.45*seed.y, inner);
-  float r = shell*(1.0 + surface(d*0.8)*0.9*nature.sway + crest*nature.raise*(0.4 + uEnergy) + v*(0.02 + 0.10*crest*nature.sway));
+  float r = 1.0 + surface(d*0.8)*0.9*sway + crest*raise*(0.4 + uEnergy) + v*(0.02 + 0.10*crest*sway);
   vec3 p = d;
   float open = 0.0;
   if (uShape > 0.003) { // working: it holds a form, then refolds into the next one from top to bottom
@@ -86,7 +70,6 @@ Piece place(vec3 rest, vec4 seed, Nature nature){
     open = built.w*uShape;
   }
   p *= r;
-
 
   // Attention: the face that looks at you sinks into a funnel that turns and swallows the surface.
   float sink = 0.0;
@@ -108,7 +91,7 @@ Piece place(vec3 rest, vec4 seed, Nature nature){
   o.col *= mix(0.9 + 0.8*crest + v, 0.80, uLight);
   o.col = mix(o.col, uC, sink*0.5);
   float depth = p.z*0.5 + 0.5;
-  o.alpha = mix(0.12, 1.0, smoothstep(0.1, 0.9, depth))*mix(nature.quiet, 1.0, crest);
+  o.alpha = mix(0.12, 1.0, smoothstep(0.1, 0.9, depth))*mix(quiet, 1.0, crest);
   o.alpha *= mix(smoothstep(0.62, 0.95, depth)*0.6, 1.0, uDetail); // no crumbs on an icon's outline
   return o;
 }
@@ -151,8 +134,43 @@ export class Strips {
   }
 }
 
-export function pieceMaterial(vertexShader: string, fragmentShader: string, uniforms: Record<string, IUniform>): ShaderMaterial {
-  return new ShaderMaterial({
-    vertexShader, fragmentShader, uniforms, depthTest: false, depthWrite: false, side: DoubleSide, forceSinglePass: true, ...OVER,
+/** One mesh of many pieces, with as many of them as the size can show. */
+export interface Layer {
+  readonly mesh: Mesh;
+  /** Fits the number and size of the pieces to a canvas of `px` device pixels. */
+  fit(px: number): void;
+  dispose(): void;
+}
+
+interface Fit {
+  readonly count: number;
+  readonly build: (count: number) => BufferGeometry;
+  /** Size of one piece in device pixels. */
+  readonly mote: number;
+}
+
+export function pieceLayer(vertexShader: string, fragmentShader: string, shared: Uniforms, fitTo: (px: number) => Fit): Layer {
+  const uMote = { value: 1 };
+  const material = new ShaderMaterial({
+    vertexShader, fragmentShader, uniforms: { ...shared, uMote },
+    depthTest: false, depthWrite: false, side: DoubleSide, forceSinglePass: true, ...OVER,
   });
+  const sizes = new Map<number, BufferGeometry>();
+  const mesh = new Mesh(undefined, material);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 6;
+  return {
+    mesh,
+    fit(px) {
+      const { count, build, mote } = fitTo(px);
+      let g = sizes.get(count);
+      if (g === undefined) sizes.set(count, (g = build(count)));
+      mesh.geometry = g;
+      uMote.value = mote;
+    },
+    dispose() {
+      for (const g of sizes.values()) g.dispose();
+      material.dispose();
+    },
+  };
 }

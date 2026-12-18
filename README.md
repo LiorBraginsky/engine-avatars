@@ -1,64 +1,79 @@
 # Engine Avatars
 
-Living avatars for **Engine**, a voice assistant for macOS. The first one is an orb that shows what the
-assistant is doing and how it feels, from a 22 px icon up. Built with Three.js and GLSL.
+An animated orb: the face of **Engine**, a voice assistant for macOS. It shows what the assistant is doing,
+how it feels, and how loud the voice is. Drawn live with Three.js and custom shaders.
 
-![Two orbs in six states](docs/states.png)
+<p align="center"><img src="docs/conversation.gif" width="280" alt="The orb going through a conversation: idle, listening, thinking, working, speaking, attention"></p>
 
-There are four orbs, designed for 76 and 140 px:
+![Every state at 140 and 76 pixels](docs/states.png)
 
-- **Swarm**: thousands of pieces that change what they are. Dots at rest, waves for a voice, dashes for thought.
-- **Weave**: a turning globe wrapped in wavy lines that cross diagonally. Their depth and pitch follow the state
-  and the voice.
-- **Mix** (an experiment): Weave, but for a voice its lines ride the heaving surface of Swarm's waves.
-- **Mosaic** (an experiment): Mix, with wandering blots where the lines give way to Swarm's dots and dashes.
+| State | What you see |
+|---|---|
+| `idle` | A calm globe wrapped in crossing lines |
+| `listening` | The surface heaves softly, and your voice travels **inwards** |
+| `thinking` | The lines wind into a vortex |
+| `working` | The whole body refolds: torus, cube, hourglass, diamond |
+| `speaking` | Tall waves, and the voice travels **outwards** |
+| `attention` | Light streams in and the face sinks into a funnel |
 
-In all of them, the form winds up while thinking. While working it keeps refolding: torus, cube, hourglass, diamond.
-For attention it draws the light around it in.
+In every state but `idle`, blots of dots wander over the globe, and everywhere but `idle` and `working` dashes join them.
+Eight moods lie on top of any state: `neutral`, `joyful`, `playful`, `calm`, `focused`, `concerned`, `curious`, `grumpy`.
 
-## Run it
+## Put it in an app
+
+Copy the folder [`avatars/orb`](avatars/orb). It is one JavaScript file with its types, and needs nothing else.
+
+```ts
+import { mountAvatar } from "./avatars/orb/mount-avatar.js";
+
+const orb = mountAvatar(canvas, { initial: "idle", theme: "dark", onStop: showFallback });
+orb?.setState("speaking");
+orb?.setMood("joyful", 0.6);
+orb?.setLevel(0.4); // voice loudness 0..1, every frame
+```
+
+The full contract is in [`avatars/orb/README.md`](avatars/orb/README.md).
+
+## Performance
+
+Measured on an M1 Pro in a real `WKWebView` at 2x, the engine a Tauri app uses on macOS:
+
+| | Frame rate | Web process | GPU process |
+|---|---|---|---|
+| 22 px, idle | 20 fps | 3.8 % | 3.2 % |
+| 140 px, idle | 30 fps | 5.0 % | 4.8 % |
+| 140 px, speaking | 60 fps | 5.8 % | 7.6 % |
+| 320 px, speaking | 60 fps | 6.6 % | 8.8 % |
+| 140 + 76 + 32 px, all speaking | 60 fps | 6.2 % | 18.0 % |
+| Window hidden | 0 fps | | |
+
+Percentages are of one CPU core. No frame came late in any speaking run. One frame takes about 0.5 ms at
+140 px and under 1 ms at 320 px. The first orb on a page takes about 0.2 s to appear, while its shaders compile.
+
+## Work on it
 
 ```bash
 npm install
-npm run dev     # http://localhost:5199
+npm run dev            # the playground, http://localhost:5199
 npm test
+npm run build:module   # rebuilds avatars/orb
+npm run previews       # redraws the GIFs and the screenshot (needs Google Chrome and ffmpeg)
 ```
 
-Keys `1`-`6` switch the state, `Shift` + `1`-`8` the mood.
-
-## How it works
-
-Two independent layers are blended, never multiplied into separate animations:
-
-- **Activity** (`idle`, `listening`, `thinking`, `working`, `speaking`, `attention`) sets colour, rhythm and energy.
-- **Mood** (`neutral`, `joyful`, `playful`, `calm`, `focused`, `concerned`, `curious`, `grumpy`) is a set of
-  deltas on top, scaled by intensity.
-
-Voice loudness is kept as a short history, so it travels through the body as waves: inwards while
-listening, outwards while speaking.
+In the playground, keys `1`-`6` switch the state and `Shift` + `1`-`8` the mood. A voice can be simulated, or
+taken from the microphone.
 
 | File | Role |
 |---|---|
+| `src/avatar/looks.ts` | Art direction as data: **start here to change the character** |
 | `src/avatar/types.ts` | The public contract |
-| `src/avatar/looks.ts` | Art direction as data: start here to change the character |
 | `src/avatar/motion.ts` | Easing, springs and phases: one frame of numbers, no DOM |
-| `src/avatar/glsl.ts` | Shared shader code: surface, voice waves, glow, orbiting light |
-| `src/avatar/body.ts` | What the orbs share: currents, voice waves, spiral, working forms |
-| `src/avatar/swarm.ts`, `src/avatar/weave.ts` | The orbs (Mix and Mosaic are options of Weave) |
-| `src/avatar/stage.ts` | One WebGL context shared by every avatar on the page |
+| `src/avatar/body.ts` | Where a piece of the surface is: currents, voice waves, vortex, working forms |
+| `src/avatar/lines.ts`, `blots.ts` | What is drawn on it: the weave, and the dots and dashes |
+| `src/avatar/orb.ts` | The scene, back to front |
+| `src/avatar/stage.ts` | One WebGL context shared by every orb on the page |
 | `src/avatar/mount.ts` | Frame loop, visibility, lifecycle |
 | `src/playground/` | The sandbox |
 
-## Use it
-
-```ts
-import { mountAvatar } from "./avatar";
-
-const avatar = mountAvatar(canvas, { initial: "idle", orb: "swarm", theme: "dark", onStop: showFallback });
-avatar?.setState("speaking");
-avatar?.setMood("joyful", 0.6);
-avatar?.setLevel(0.4); // 0..1, every frame
-```
-
-It returns `null` without WebGL. It draws nothing while hidden, runs at about 30 fps when idle, and loads
-nothing from the network.
+State and mood are two layers that blend, so the 48 combinations come from 14 entries in `looks.ts`. Voice
+loudness is kept as a short history, which is why it travels through the body as waves.

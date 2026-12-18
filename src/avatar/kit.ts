@@ -1,18 +1,8 @@
-/** A kit is a scene plus a hook that adapts it to a size. One kit serves every avatar on the page. */
-import { BufferAttribute, BufferGeometry, type Camera, CustomBlending, Mesh, OneFactor, OneMinusSrcAlphaFactor, type Scene, ShaderMaterial } from "three";
+/** Small helpers for drawing on the whole canvas. */
+import { BufferAttribute, BufferGeometry, CustomBlending, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial } from "three";
 import { AURA_FRAG, QUAD_VERT } from "./glsl";
 
 export type Uniforms = Record<string, { value: unknown }>;
-
-export interface Kit {
-  readonly scene: Scene;
-  readonly camera: Camera;
-  /** Body radius at icon sizes and at full detail, 1 = half the canvas. */
-  readonly radius: readonly [small: number, large: number];
-  /** Called before each draw. `detail` 0..1, `px` is the canvas size in device pixels. */
-  prepare?(detail: number, px: number): void;
-  dispose(): void;
-}
 
 /** Premultiplied "over", so the canvas composites correctly on any background. */
 export const OVER = {

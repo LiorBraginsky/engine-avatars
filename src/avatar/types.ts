@@ -1,4 +1,4 @@
-/** The public contract: the only file a host app needs to read. */
+/** The public contract: all a host app needs to read. */
 
 export const ACTIVITIES = ["idle", "listening", "thinking", "working", "speaking", "attention"] as const;
 export type Activity = (typeof ACTIVITIES)[number];
@@ -7,9 +7,6 @@ export const MOODS = [
   "neutral", "joyful", "playful", "calm", "focused", "concerned", "curious", "grumpy",
 ] as const;
 export type Mood = (typeof MOODS)[number];
-
-export const ORBS = ["swarm", "weave", "mix", "mosaic"] as const;
-export type Orb = (typeof ORBS)[number];
 
 export type Theme = "light" | "dark";
 
@@ -29,7 +26,6 @@ export interface AvatarHandle {
 
 export interface AvatarOptions {
   readonly initial?: Activity;
-  readonly orb?: Orb;
   readonly theme?: Theme;
   readonly reducedMotion?: boolean;
   /** After the first frame is on the canvas: hide your fallback only now. */
@@ -37,3 +33,6 @@ export interface AvatarOptions {
   /** The avatar gave up by itself (GL context lost, canvas detached): show your fallback again. */
   readonly onStop?: () => void;
 }
+
+/** Returns null when WebGL is unavailable: keep your fallback. */
+export type MountAvatar = (canvas: HTMLCanvasElement, opts?: AvatarOptions) => AvatarHandle | null;

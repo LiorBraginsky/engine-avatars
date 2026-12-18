@@ -2,26 +2,28 @@
  * mountAvatar: one canvas, one living orb.
  *
  * Frames are drawn only inside requestAnimationFrame, which the browser pauses in hidden
- * windows, so an avatar nobody sees costs nothing. Calm states run at ~30 fps.
+ * windows, so an avatar nobody sees costs nothing. Calm states run at 30 fps, small
+ * calm ones at 20: the smaller the orb, the shorter the way a line moves between two frames.
  */
 import { Motion } from "./motion";
 import { joinStage } from "./stage";
-import type { AvatarHandle, AvatarOptions } from "./types";
+import type { MountAvatar } from "./types";
 
-const CALM_FRAME_MS = 33;
+const calmFrameMs = (cssPx: number): number => (cssPx <= 80 ? 50 : 33);
+/** One display frame: a timer ends this much early and requestAnimationFrame does the rest. */
+const DISPLAY_FRAME_MS = 17;
 /** How often an off-screen avatar checks whether it is back. */
 const POLL_MS = 500;
 /** A canvas out of the document this long is gone for good. */
 const DETACHED_GIVE_UP_MS = 2000;
 const THEME_TAU_MS = 90;
 
-export function mountAvatar(canvas: HTMLCanvasElement, opts: AvatarOptions = {}): AvatarHandle | null {
+export const mountAvatar: MountAvatar = (canvas, opts = {}) => {
   const ctx = canvas.getContext("2d");
   if (ctx === null) return null;
   const stage = joinStage(() => stop());
   if (stage === null) return null;
 
-  const orb = opts.orb ?? "swarm";
   const motion = new Motion(opts.initial ?? "idle", Math.random());
   motion.reduced = opts.reducedMotion ?? false;
   let lightGoal = opts.theme === "light" ? 1 : 0;
@@ -61,7 +63,7 @@ export function mountAvatar(canvas: HTMLCanvasElement, opts: AvatarOptions = {})
       return;
     }
     const gap = now - last;
-    if (drawn && motion.calm && gap < CALM_FRAME_MS - 4) {
+    if (drawn && motion.calm && gap < calmFrameMs(size) - 4) {
       ask();
       return;
     }
@@ -77,13 +79,13 @@ export function mountAvatar(canvas: HTMLCanvasElement, opts: AvatarOptions = {})
       canvas.width = w;
       canvas.height = h;
     }
-    stage!.draw(ctx!, orb, motion.step(dt / 1000), light, size);
+    stage!.draw(ctx!, motion.step(dt / 1000), light, size);
     if (!drawn) {
       drawn = true;
       opts.onFirstDraw?.();
       if (!alive) return;
     }
-    if (motion.calm) askAfter(CALM_FRAME_MS / 2);
+    if (motion.calm) askAfter(calmFrameMs(size) - DISPLAY_FRAME_MS);
     else ask();
   }
 
@@ -137,4 +139,4 @@ export function mountAvatar(canvas: HTMLCanvasElement, opts: AvatarOptions = {})
     wake,
     destroy,
   };
-}
+};

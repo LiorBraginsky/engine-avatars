@@ -1,13 +1,12 @@
-import { ACTIVITIES, MOODS, mountAvatar, ORBS, type Activity, type AvatarHandle, type Mood, type Orb, type Theme } from "../avatar";
+import { ACTIVITIES, MOODS, mountAvatar, type Activity, type AvatarHandle, type Mood, type Theme } from "../avatar";
 import { el } from "./dom";
 import { fakeVoice, type LevelSource, type Mic, openMic, smoothLevel } from "./level";
 import "./style.css";
 
-type View = "voice" | "all" | "orb" | "states" | "moods";
+type View = "voice" | "orb" | "states" | "moods";
 
 interface Settings {
   view: View;
-  orb: Orb;
   state: Activity;
   mood: Mood;
   level: number;
@@ -17,13 +16,13 @@ interface Settings {
 }
 
 /** Rename to make everyone start from DEFAULTS again, e.g. when the focus of the work moves. */
-const KEY = "engine-avatars:mosaic";
+const KEY = "engine-avatars:orb";
 const DEFAULTS: Settings = {
-  view: "voice", orb: "mosaic", state: "speaking", mood: "neutral", level: 0, source: "voice",
+  view: "voice", state: "speaking", mood: "neutral", level: 0, source: "voice",
   theme: matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark",
   reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
 };
-const VIEWS = ["voice", "all", "orb", "states", "moods"] as const satisfies readonly View[];
+const VIEWS = ["voice", "orb", "states", "moods"] as const satisfies readonly View[];
 /** The two sizes the orb is designed for. */
 const LARGE = 140;
 const SMALL = 76;
@@ -54,11 +53,11 @@ function load(): Settings {
   }
 }
 
-function orb(size: number, fixed?: { state?: Activity; mood?: Mood; orb?: Orb }): HTMLElement {
+function orb(size: number, fixed?: { state?: Activity; mood?: Mood }): HTMLElement {
   const canvas = el("canvas", { class: "orb" });
   canvas.style.width = canvas.style.height = `${size}px`;
   const handle = mountAvatar(canvas, {
-    orb: fixed?.orb ?? s.orb, initial: fixed?.state ?? s.state, theme: s.theme, reducedMotion: s.reduced,
+    initial: fixed?.state ?? s.state, theme: s.theme, reducedMotion: s.reduced,
     onStop: () => canvas.classList.add("lost"),
   });
   if (handle === null) return el("span", { class: "lost", text: "No WebGL" });
@@ -69,13 +68,6 @@ function orb(size: number, fixed?: { state?: Activity; mood?: Mood; orb?: Orb })
 
 // Views
 
-const ABOUT: Record<Orb, string> = {
-  swarm: "Dots at rest, waves for a voice, dashes for thought",
-  weave: "A turning globe of crossing waves",
-  mix: "Weave's lines on Swarm's heaving surface",
-  mosaic: "Mix, with blots of dots and dashes",
-};
-
 /** The two voice states side by side: hearing draws the waves in, talking sends them out. */
 function voiceView(): HTMLElement {
   return el("main", { class: "both" }, ...(["listening", "speaking"] as const).map((state) =>
@@ -83,13 +75,6 @@ function voiceView(): HTMLElement {
       orb(VOICE, { state }),
       el("div", { class: "pair" }, orb(LARGE, { state }), orb(SMALL, { state })),
       el("b", { text: state }))));
-}
-
-function allView(): HTMLElement {
-  return el("main", { class: "both" }, ...ORBS.map((kind) =>
-    el("button", { title: `Open ${kind}`, on: { click: () => set({ view: "orb", orb: kind }) } },
-      el("div", { class: "pair" }, orb(LARGE, { orb: kind }), orb(SMALL, { orb: kind })),
-      el("b", { text: kind }), el("span", { text: ABOUT[kind] }))));
 }
 
 function orbView(): HTMLElement {
@@ -129,7 +114,7 @@ function segmented<T extends string>(label: string, key: keyof Settings, values:
 
 /** Some views show fixed states: choosing one there opens the orb itself. */
 function followState(): Partial<Settings> {
-  return s.view === "orb" || s.view === "all" ? {} : { view: "orb" };
+  return s.view === "orb" ? {} : { view: "orb" };
 }
 
 function levelSlider(): HTMLElement {
@@ -144,7 +129,6 @@ function controls(): HTMLElement {
   return el("footer", {},
     el("div", { class: "row" },
       segmented("View", "view", VIEWS),
-      segmented("Orb", "orb", ORBS),
       el("div", { class: "spacer" }),
       toggle("tour", "Play a conversation", () => (tour ? stopTour() : startTour())),
       toggle("reduced", "Reduced motion", () => set({ reduced: !s.reduced })),
@@ -210,7 +194,7 @@ function set(next: Partial<Settings>): void {
     mic?.stop();
     mic = undefined;
   }
-  if (before.view !== s.view || (before.orb !== s.orb && s.view !== "all")) render();
+  if (before.view !== s.view) render();
   sync();
 }
 
@@ -232,7 +216,7 @@ function sync(): void {
 function render(): void {
   for (const p of placed) p.handle.destroy();
   placed = [];
-  const view = { voice: voiceView, all: allView, orb: orbView, states: statesView, moods: moodsView }[s.view]();
+  const view = { voice: voiceView, orb: orbView, states: statesView, moods: moodsView }[s.view]();
   document.querySelector("main")!.replaceWith(view);
 }
 
