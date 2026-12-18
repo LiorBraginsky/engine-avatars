@@ -39,6 +39,9 @@ export interface ActivityLook {
   readonly bumps: number;
   /** Mix: how tall they are and how far the body sways. 1 is the base, 0 a true ball. */
   readonly bumpHeight: number;
+  /** Mosaic: how far blots of dots and of dashes spread over the lines. 0 none, 1 about a third of the surface. */
+  readonly dotBlots: number;
+  readonly dashBlots: number;
 }
 
 // Rest is dots, a voice is waves, thought is dashes.
@@ -50,32 +53,32 @@ export const ACTIVITY_LOOKS: Readonly<Record<Activity, ActivityLook>> = {
   idle: {
     colors: ["#5566ff", "#9a7bff", "#7fd8ff"],
     spin: 0.16, flow: 0.28, energy: 0.28, wobble: 0.018, scale: 1, swirl: 0, shape: 0, pull: 0, dir: 0,
-    ...DOTS, wave: 0.075, waveFreq: 5.5, bumps: 1, bumpHeight: 1,
+    ...DOTS, wave: 0.075, waveFreq: 5.5, bumps: 1, bumpHeight: 1, dotBlots: 0, dashBlots: 0,
   },
   listening: {
     colors: ["#0fa9d8", "#22dcb4", "#b9fff4"],
     spin: 0.22, flow: 0.5, energy: 0.55, wobble: 0.028, scale: 1.04, swirl: 0.15, shape: 0, pull: 0, dir: -1,
-    ...WAVES, wave: 0.085, waveFreq: 7, bumps: 0.85, bumpHeight: 0.38,
+    ...WAVES, wave: 0.085, waveFreq: 7, bumps: 0.85, bumpHeight: 0.38, dotBlots: 1, dashBlots: 0.8,
   },
   thinking: {
     colors: ["#ff6a3d", "#e23fb4", "#ffc65c"],
     spin: 1.05, flow: 0.95, energy: 0.65, wobble: 0.042, scale: 0.97, swirl: 1, shape: 0, pull: 0, dir: 0,
-    ...DASHES, wave: 0.11, waveFreq: 7.5, bumps: 1, bumpHeight: 1,
+    ...DASHES, wave: 0.11, waveFreq: 7.5, bumps: 1, bumpHeight: 1, dotBlots: 1, dashBlots: 0.8,
   },
   working: {
     colors: ["#4a3cf5", "#d957d0", "#5fd4ff"],
     spin: 0.5, flow: 0.6, energy: 0.55, wobble: 0.012, scale: 1.02, swirl: 0, shape: 1, pull: 0, dir: 0,
-    ...DASHES, wave: 0.03, waveFreq: 9, bumps: 1, bumpHeight: 1,
+    ...DASHES, wave: 0.03, waveFreq: 9, bumps: 1, bumpHeight: 1, dotBlots: 1, dashBlots: 0,
   },
   speaking: {
     colors: ["#ff4f74", "#ff9a5a", "#ffc4e6"],
     spin: 0.35, flow: 0.75, energy: 0.75, wobble: 0.036, scale: 1.02, swirl: 0.1, shape: 0, pull: 0, dir: 1,
-    ...WAVES, wave: 0.12, waveFreq: 6, bumps: 1, bumpHeight: 1,
+    ...WAVES, wave: 0.12, waveFreq: 6, bumps: 1, bumpHeight: 1, dotBlots: 1, dashBlots: 0.8,
   },
   attention: {
     colors: ["#ffa51f", "#ff7a3a", "#fff0b8"],
     spin: 0.2, flow: 0.35, energy: 0.8, wobble: 0.016, scale: 0.93, swirl: 0, shape: 0, pull: 1, dir: 0,
-    ...DOTS, wave: 0.11, waveFreq: 4.5, bumps: 1, bumpHeight: 1,
+    ...DOTS, wave: 0.11, waveFreq: 4.5, bumps: 1, bumpHeight: 1, dotBlots: 1, dashBlots: 0.8,
   },
 };
 
