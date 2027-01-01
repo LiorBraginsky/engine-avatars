@@ -91,13 +91,29 @@ it with CSS.
 | `art.ts` | The cut parts of the character, packed: 73 KB |
 | `stills/` | Fallback pictures, 448 px |
 
-About 125 KB of source in all. He draws 12 times a second, 19 in a dash or a drag, never when hidden or out of view.
+About 125 KB of source in all. He moves 12 times a second, 19 in a dash or a drag, and a tick that changes nothing is not drawn. Hidden or out of view he
+draws nothing.
 There are 6 stills, not 10: point light and dark at the same file. `attention` uses `idle`.
+
+## Load
+
+Measured on an M1 Pro, macOS 26.6.2, in a transparent `WKWebView` window at 2x. Percent of one CPU core, mean of two
+runs of 15 s on battery; differences under 1 % mean nothing:
+
+| | Draws a second | Web process | GPU process | Host window | Together |
+|---|---|---|---|---|---|
+| 224 px, `idle` | 9.6 | 6.0 | 2.6 | 2.7 | 11.3 |
+| 224 px, `working` | 12.1 | 5.8 | 3.1 | 2.8 | 11.7 |
+| 224 px, `speaking` | 12.0 | 4.6 | 3.3 | 2.9 | 10.8 |
+| 122 px, `idle` | 9.6 | 6.0 | 2.6 | 2.8 | 11.4 |
+| Window hidden (earlier version) | 0 | under 0.1 | under 0.1 | under 0.1 | under 0.1 |
+
+The orb's table leaves the host window out. What WindowServer spends on him was not measurable. The pixels were sharp and
+the background transparent in every state.
 
 ## Known limits
 
-- **Load on a Mac is not measured.**
-- Not seen in WKWebView yet, only in Chromium.
+- He has not run inside the real Engine app yet. WKWebView was checked in a test window only.
 - His dark outline disappears on a dark background. The figure stays readable.
 
 ## License
