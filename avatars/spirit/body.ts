@@ -7,13 +7,14 @@ import { BODY_FRAGMENT, BODY_VERTEX, EYE_FRAGMENT, EYE_VERTEX } from "./glsl.js"
 import { GLOW, Heart, Magic, paint, Sparks } from "./light.js";
 import type { Motion } from "./motion.js";
 import { Ears } from "./ears.js";
-import { clamp } from "./num.js";
+import { clamp, lerp } from "./num.js";
 import { Springs } from "./springs.js";
 import type { Tuning } from "./types.js";
 
 const DISTANCE = 3.25;
 const BODY_SHARE = 0.625;
 const DOT_SCALE = 0.00275;
+const HEART = { low: -0.17, high: 0.04 };
 const FACE = { yaw: 0.2, roll: 0.05 };
 const EYES = { apart: 0.0453, width: 0.0127, height: 0.0256, right: 0.0065, up: 0.0016, front: 0.014 };
 
@@ -46,7 +47,7 @@ export function createBody(model: Model): Body {
 
   const u = {
     map: { value: skin }, glowC: { value: new Color() }, tint: { value: new Color() }, glow: { value: 0 }, level: { value: 0 },
-    sat: { value: 1 }, trans: { value: 0.5 }, time: { value: 0 }, face: { value: 1 }, dent: { value: 0 }, ears: { value: [] as readonly Vector3[] }, mag: { value: 0 }, pulse: { value: 1 }, magC: { value: new Color() },
+    sat: { value: 1 }, trans: { value: 0.5 }, time: { value: 0 }, face: { value: 1 }, dent: { value: 0 }, ears: { value: [] as readonly Vector3[] }, mag: { value: 0 }, pulse: { value: 1 }, heartY: { value: 0 }, magC: { value: new Color() },
   };
   const geometry = meshOf(model);
   const { bones, root } = skeletonOf(model);
@@ -80,7 +81,7 @@ export function createBody(model: Model): Body {
   u.ears.value = ears.places;
   const springs = new Springs(bones);
   const sparks = new Sparks(scene, u.glowC.value);
-  const heart = new Heart(bones.chest!, u.glowC.value);
+  const heart = new Heart(bones.chest!, model.bones.find(([name]) => name === "chest")![2][1], u.glowC.value);
   const magic = new Magic(scene);
 
   return {
@@ -95,6 +96,8 @@ export function createBody(model: Model): Body {
       paint(u.tint.value, look.tint);
       u.sat.value = look.saturation;
       u.trans.value = look.translucency;
+      u.heartY.value = lerp(HEART.low, HEART.high, look.heartHeight);
+      heart.place(u.heartY.value);
       for (const e of eyes) paint(e.uniforms.col.value, look.eyeColor);
     },
     step(dt, m, look) {

@@ -33,6 +33,7 @@ export interface Tuning {
   headSize: number;
   glow: number;
   sparkle: number;
+  heartHeight: number;
   saturation: number;
   speed: number;
   magicSize: number;

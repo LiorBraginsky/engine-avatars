@@ -50,12 +50,14 @@ class Dots {
 
 export class Heart {
   private readonly mesh: Mesh<PlaneGeometry, ShaderMaterial>;
-  constructor(chest: Bone, color: Color) {
+  constructor(chest: Bone, private readonly chestY: number, color: Color) {
     const uniforms = { col: { value: color }, a: { value: 0 }, t: { value: 0 } };
     this.mesh = new Mesh(new PlaneGeometry(0.46, 0.46), new ShaderMaterial({ uniforms, vertexShader: DUSK_VERTEX, fragmentShader: HEART_FRAGMENT, ...GLOW, depthTest: false }));
-    this.mesh.position.set(-0.008, 0.088, 0.12);
     this.mesh.renderOrder = 2;
     chest.add(this.mesh);
+  }
+  place(y: number): void {
+    this.mesh.position.set(-0.007, y - this.chestY, 0.12);
   }
   step(t: number, power: number): void {
     this.mesh.material.uniforms.t!.value = t;

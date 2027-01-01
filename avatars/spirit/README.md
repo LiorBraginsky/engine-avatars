@@ -81,7 +81,7 @@ shows half of him. Resolution is capped at 2x, as the orb's.
 
 ## Looks
 
-Defaults are in `looks.ts`, and `tune({...})` changes them live: eye, glow and body colour, sparkle (the golden motes around him, 0 turns them off), translucency, head and eye
+Defaults are in `looks.ts`, and `tune({...})` changes them live: eye, glow and body colour, sparkle (the golden motes around him, 0 turns them off), `heartHeight` (the light in his chest, 0 belly to 1 neck), translucency, head and eye
 size, cape softness, speed, size and colours of the figures.
 
 ## Files and weight
