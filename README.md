@@ -19,7 +19,17 @@ how it feels, and how loud the voice is. Drawn live with Three.js and custom sha
 In every state but `idle`, blots of dots wander over the globe, and everywhere but `idle` and `working` dashes join them.
 Eight moods lie on top of any state: `neutral`, `joyful`, `playful`, `calm`, `focused`, `concerned`, `curious`, `grumpy`.
 
-## Put it in an app
+## The forest spirit
+
+A second character with the same contract: a 3D body on a skeleton that hides behind the edge of the screen,
+shapes figures of light while it works, and covers its ears when muted.
+
+![Idle, listening, thinking, working, speaking, muted](docs/spirit-states.png)
+
+Copy [`avatars/spirit`](avatars/spirit) and read its [README](avatars/spirit/README.md). `npm run dev`, then
+http://localhost:5199/spirit.html, shows every state.
+
+## Put the orb in an app
 
 Copy the folder [`avatars/orb`](avatars/orb). It is one JavaScript file with its types, and needs nothing else.
 

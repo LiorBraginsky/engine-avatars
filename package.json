@@ -2,13 +2,14 @@
   "name": "engine-avatars",
   "version": "0.1.0",
   "private": true,
-  "description": "An animated orb, the face of a voice assistant. One canvas, one function, no network.",
+  "description": "Animated faces for a voice assistant: an orb and a forest spirit. One canvas, one function.",
   "type": "module",
   "exports": {
     ".": {
       "types": "./avatars/orb/mount-avatar.d.ts",
       "default": "./avatars/orb/mount-avatar.js"
-    }
+    },
+    "./spirit": "./avatars/spirit/index.ts"
   },
   "files": [
     "avatars"
@@ -22,7 +23,8 @@
     "test": "vitest run",
     "build:module": "tsc --noEmit && vite build --mode module && npm run types:module && cp node_modules/three/LICENSE avatars/orb/THREE-LICENSE.txt",
     "types:module": "tsc --ignoreConfig --declaration --emitDeclarationOnly --target es2022 --outDir avatars/orb src/avatar/types.ts",
-    "previews": "node scripts/previews.mjs"
+    "previews": "node scripts/previews.mjs",
+    "stills:spirit": "node scripts/spirit-stills.mjs"
   },
   "devDependencies": {
     "@types/three": "^0.187.0",
