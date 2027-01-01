@@ -144,7 +144,7 @@ below" there. If the stills move to another folder, name that folder too.
 | Skeleton, motion, shaders, figures | Written for this project |
 | `three` | MIT, `THREE-LICENSE.txt`. Engine has it already |
 
-The original model and the scripts that prepare it are in `assets/spirit` and `scripts/bake-spirit.py`, then `scripts/paint-spirit.py` paints the left of the hood.
+The original model and the scripts that prepare it are in `assets/spirit` and `scripts/bake-spirit.py`, then `scripts/paint-spirit.py` paints the left of the hood and `scripts/light-spirit.py` counts the petals between the light in his chest and every point.
 
 Terms were read on 1 January 2027. This is not legal advice: how far copyright protects pictures and models made with AI
 differs between countries.

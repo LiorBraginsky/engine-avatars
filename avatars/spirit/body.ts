@@ -1,5 +1,5 @@
 import {
-  Bone, BufferAttribute, BufferGeometry, Color, Euler, Group, Matrix4, Mesh, NoColorSpace, PerspectiveCamera,
+  Bone, BufferAttribute, BufferGeometry, Color, Euler, Group, InterleavedBuffer, InterleavedBufferAttribute, Matrix4, Mesh, NoColorSpace, PerspectiveCamera,
   PlaneGeometry, Scene, ShaderMaterial, Skeleton, SkinnedMesh, Texture, Vector3,
 } from "three";
 import type { Model } from "./data.js";
@@ -133,7 +133,7 @@ export function createBody(model: Model): Body {
       u.glow.value = p.g * look.glow * (1 + 0.12 * Math.sin(t * 2.3));
       u.level.value = m.state === "speaking" || m.state === "listening" ? m.voice * look.glow : 0;
       u.pulse.value = 0.86 + 0.2 * Math.sin(t * 1.7) + 0.08 * Math.sin(t * 4.3 + 1);
-      heart.step(t, (0.3 + u.glow.value * 0.55 + u.level.value * 0.8) * u.pulse.value * (1 - 0.7 * magic.amount));
+      heart.step((0.3 + u.glow.value * 0.55 + u.level.value * 0.45) * u.pulse.value * (1 - 0.7 * magic.amount));
       u.face.value = clamp(p.eo + 0.2, 0.2, 1);
       u.time.value = t;
       magic.step(dt, m, bones.handL!.matrixWorld, bones.handR!.matrixWorld, look);
@@ -186,7 +186,9 @@ function eyesOf(model: Model, face: Group): Vector3[] {
 function meshOf({ mesh, layout }: Model): BufferGeometry {
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(new Float32Array(mesh, ...layout.position), 3));
-  geometry.setAttribute("normal", new BufferAttribute(new Int8Array(mesh, ...layout.normal), 4, true));
+  const normal = new InterleavedBuffer(new Int8Array(mesh, ...layout.normal), 4);
+  geometry.setAttribute("normal", new InterleavedBufferAttribute(normal, 3, 0, true));
+  geometry.setAttribute("inner", new InterleavedBufferAttribute(normal, 1, 3, true));
   geometry.setAttribute("uv", new BufferAttribute(new Uint16Array(mesh, ...layout.uv), 2, true));
   geometry.setAttribute("skinIndex", new BufferAttribute(new Uint8Array(mesh, ...layout.skinIndex), 4));
   geometry.setAttribute("skinWeight", new BufferAttribute(new Uint8Array(mesh, ...layout.skinWeight), 4, true));

@@ -3,7 +3,7 @@ import {
   OneMinusSrcAlphaFactor, PlaneGeometry, Points, Quaternion, type Scene, ShaderMaterial, Vector3,
 } from "three";
 import { FIGURES } from "./figures.js";
-import { DOT_VERTEX, DUSK_FRAGMENT, DUSK_VERTEX, FIGURE_FRAGMENT, HEART_FRAGMENT, SPARK_FRAGMENT } from "./glsl.js";
+import { DOT_VERTEX, DUSK_FRAGMENT, DUSK_VERTEX, FIGURE_FRAGMENT, HEART_FRAGMENT, HEART_VERTEX, SPARK_FRAGMENT } from "./glsl.js";
 import type { Motion } from "./motion.js";
 import { chase, clamp, lerp, TAU } from "./num.js";
 import type { Tuning } from "./types.js";
@@ -51,16 +51,15 @@ class Dots {
 export class Heart {
   private readonly mesh: Mesh<PlaneGeometry, ShaderMaterial>;
   constructor(chest: Bone, private readonly chestY: number, color: Color) {
-    const uniforms = { col: { value: color }, a: { value: 0 }, t: { value: 0 } };
-    this.mesh = new Mesh(new PlaneGeometry(0.46, 0.46), new ShaderMaterial({ uniforms, vertexShader: DUSK_VERTEX, fragmentShader: HEART_FRAGMENT, ...GLOW, depthTest: false }));
+    const uniforms = { col: { value: color }, a: { value: 0 } };
+    this.mesh = new Mesh(new PlaneGeometry(0.5, 0.5), new ShaderMaterial({ uniforms, vertexShader: HEART_VERTEX, fragmentShader: HEART_FRAGMENT, ...GLOW, depthTest: false }));
     this.mesh.renderOrder = 2;
     chest.add(this.mesh);
   }
   place(y: number): void {
-    this.mesh.position.set(-0.007, y - this.chestY, 0.12);
+    this.mesh.position.set(-0.007, y - this.chestY, 0);
   }
-  step(t: number, power: number): void {
-    this.mesh.material.uniforms.t!.value = t;
+  step(power: number): void {
     this.mesh.material.uniforms.a!.value = power;
   }
   dispose(): void {
@@ -79,6 +78,7 @@ interface Spark {
 
 const SPARKS = 38;
 const MOTES = 26;
+const SPARKLE = 2;
 const IDEAS = [{ pace: 1.3, phase: 6, size: 15 }, { pace: -1, phase: 7, size: 9 }] as const;
 
 export class Sparks {
@@ -112,7 +112,7 @@ export class Sparks {
     }
   }
   step(dt: number, m: Motion, body: Matrix4, look: Tuning): void {
-    const glow = look.glow * look.sparkle;
+    const glow = SPARKLE * look.sparkle;
     const settled = m.flying < 0.2;
     const rate = m.state === "working" && settled ? 7 : m.state === "speaking" ? 6 + m.voice * 20 : m.state === "thinking" ? 2.5 : 2;
     this.debt += dt * (rate + m.flying * 22);
