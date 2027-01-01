@@ -42,7 +42,7 @@ def unit(p):
     q=p-C;return q/np.maximum(np.linalg.norm(q,axis=-1,keepdims=True),1e-6)
 U=unit(pos);out=(U*nor).sum(-1)/np.maximum(np.linalg.norm(nor,axis=-1),1e-6)
 H=ok&(hood>.5);outer=H&(out>.15);inner=H&(out<-.05)
-src=outer&(pos[...,0]>C[0]-.01);tree=cKDTree(U[src][::2]);col=T[src][::2]
+src=outer&(pos[...,0]>C[0]-.01)&~((T[...,0]>=T[...,1]-3)&(T@np.array([.3,.59,.11])<150));tree=cKDTree(U[src][::2]);col=T[src][::2]
 sel=outer&(U[...,0]<.25);q=U[sel].copy();q[:,0]=np.abs(q[:,0])
 d,i=tree.query(q,k=8,workers=-1);w=1/(d+.004)**2;mc=(col[i]*w[...,None]).sum(1)/w.sum(1)[:,None];print('dir dist',np.percentile(d[:,0],[50,95,100]))
 rim,_=cKDTree(pos[inner][::4]).query(pos[sel],workers=-1)

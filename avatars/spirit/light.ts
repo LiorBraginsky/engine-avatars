@@ -3,7 +3,7 @@ import {
   OneMinusSrcAlphaFactor, PlaneGeometry, Points, Quaternion, type Scene, ShaderMaterial, Vector3,
 } from "three";
 import { FIGURES } from "./figures.js";
-import { DOT_VERTEX, DUSK_FRAGMENT, DUSK_VERTEX, FIGURE_FRAGMENT, HEART_FRAGMENT, HEART_VERTEX, SPARK_FRAGMENT } from "./glsl.js";
+import { DOT_VERTEX, DUSK_FRAGMENT, DUSK_VERTEX, FIGURE_FRAGMENT, HEART_FRAGMENT, HEART_VERTEX, SPARK_FRAGMENT, SPARK_VERTEX } from "./glsl.js";
 import type { Motion } from "./motion.js";
 import { chase, clamp, lerp, TAU } from "./num.js";
 import type { Tuning } from "./types.js";
@@ -20,14 +20,14 @@ class Dots {
   readonly at: Float32Array;
   readonly look: Float32Array;
   readonly points: Points<BufferGeometry, ShaderMaterial>;
-  constructor(count: number, fragmentShader: string, color: Color, order: number, depthTest: boolean) {
+  constructor(count: number, vertexShader: string, fragmentShader: string, color: Color, order: number, depthTest: boolean) {
     this.at = new Float32Array(count * 3);
     this.look = new Float32Array(count * 2);
     const geometry = new BufferGeometry();
     geometry.setAttribute("position", new BufferAttribute(this.at, 3));
     geometry.setAttribute("k", new BufferAttribute(this.look, 2));
-    const uniforms = { px: { value: 1 }, col: { value: color } };
-    this.points = new Points(geometry, new ShaderMaterial({ uniforms, vertexShader: DOT_VERTEX, fragmentShader, ...GLOW, depthTest }));
+    const uniforms = { px: { value: 1 }, time: { value: 0 }, col: { value: color } };
+    this.points = new Points(geometry, new ShaderMaterial({ uniforms, vertexShader, fragmentShader, ...GLOW, depthTest }));
     this.points.frustumCulled = false;
     this.points.renderOrder = order;
   }
@@ -89,7 +89,7 @@ export class Sparks {
   private readonly v = new Vector3();
 
   constructor(scene: Scene, color: Color) {
-    this.dots = new Dots(SPARKS + IDEAS.length + MOTES, SPARK_FRAGMENT, color, 4, true);
+    this.dots = new Dots(SPARKS + IDEAS.length + MOTES, SPARK_VERTEX, SPARK_FRAGMENT, color, 4, true);
     scene.add(this.dots.points);
   }
   setPx(px: number): void {
@@ -113,6 +113,7 @@ export class Sparks {
   }
   step(dt: number, m: Motion, body: Matrix4, look: Tuning): void {
     const glow = SPARKLE * look.sparkle;
+    this.dots.points.material.uniforms.time!.value = m.t;
     const settled = m.flying < 0.2;
     const rate = m.state === "working" && settled ? 7 : m.state === "speaking" ? 6 + m.voice * 20 : m.state === "thinking" ? 2.5 : 2;
     this.debt += dt * (rate + m.flying * 22);
@@ -123,7 +124,8 @@ export class Sparks {
       s.age = 0;
       s.life = 1 + Math.random() * 1.5;
       s.size = 5 + Math.random() * 8;
-      s.p.set((Math.random() - 0.5) * 0.42, -0.35 + Math.random() * 0.6, 0.06 + Math.random() * 0.12).applyMatrix4(body);
+      const around = Math.random() * TAU;
+      s.p.set(0.23 * cos(around), -0.35 + Math.random() * 0.6, 0.27 * sin(around)).applyMatrix4(body);
       s.v.set((Math.random() - 0.5) * 0.07, 0.05 + Math.random() * 0.08, 0);
     }
     this.all.forEach((s, i) => {
@@ -144,7 +146,7 @@ export class Sparks {
       const a = i * 2.4 + m.t * (0.16 + 0.2 * own) * (i % 2 ? 1 : -1);
       const wide = 0.2 + 0.13 * ((i * 0.377) % 1);
       const y = -0.42 + 0.84 * ((own + m.t * 0.012 * (1 + own)) % 1);
-      near.set(-0.01 + wide * cos(a), y + 0.02 * sin(m.t * 0.8 + i), wide * 0.75 * sin(a)).applyMatrix4(body);
+      near.set(-0.01 + wide * cos(a), y + 0.02 * sin(m.t * 0.8 + i), wide * 1.1 * sin(a)).applyMatrix4(body);
       const ends = clamp((0.42 - Math.abs(y)) * 9);
       const twinkle = (0.5 + 0.5 * sin(m.t * (1.1 + 1.7 * own) + i * 1.9)) ** 2;
       this.dots.set(SPARKS + IDEAS.length + i, near.x, near.y, near.z, 6 + 8 * own * own + 3 * twinkle, ends * (0.16 + 0.84 * twinkle) * glow);
@@ -179,7 +181,7 @@ export class Magic {
   private readonly turn = new Quaternion();
 
   constructor(scene: Scene) {
-    this.dots = new Dots(FIGURE_POINTS + STREAM_POINTS, FIGURE_FRAGMENT, this.color, 6, false);
+    this.dots = new Dots(FIGURE_POINTS + STREAM_POINTS, DOT_VERTEX, FIGURE_FRAGMENT, this.color, 6, false);
     const uniforms = { col: { value: this.color }, a: { value: 0 }, f: { value: 0 } };
     this.dusk = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({ uniforms, vertexShader: DUSK_VERTEX, fragmentShader: DUSK_FRAGMENT, ...GLOW, depthTest: false }));
     this.dusk.renderOrder = 5;

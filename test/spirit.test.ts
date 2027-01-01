@@ -19,10 +19,10 @@ describe("figures", () => {
     let opened = 0;
     const m = make("working", () => opened++);
     run(m, 10);
-    expect(opened).toBe(2);
+    expect(opened).toBe(3);
     m.setState("idle");
     run(m, 10);
-    expect(opened).toBe(2);
+    expect(opened).toBe(3);
   });
   it("can be limited to a list", () => {
     const m = make("working");

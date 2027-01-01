@@ -9,6 +9,7 @@ const FLIGHT_SECONDS = 0.42;
 const FLIGHT_SPEED = 0.95;
 const VOICE_MEMORY_SECONDS = 3;
 const GENTLE = 0.6;
+const WORKING_TEMPO = 1.5;
 const POSE_KIND = 7303;
 const STATES: readonly State[] = ["idle", "listening", "thinking", "working", "speaking"];
 const { sin } = Math;
@@ -155,7 +156,8 @@ export class Motion {
     for (const j of JOINTS) this.speedOf[j] = 0;
   }
 
-  step(dt: number, speed: number): void {
+  step(dt: number, pace: number): void {
+    const speed = this.activity === "working" ? pace * WORKING_TEMPO : pace;
     this.t += dt;
     this.since += dt;
     this.left -= dt;
