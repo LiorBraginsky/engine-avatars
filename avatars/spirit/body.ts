@@ -1,5 +1,5 @@
 import {
-  Bone, BufferAttribute, BufferGeometry, Color, Group, Matrix4, Mesh, NoColorSpace, PerspectiveCamera,
+  Bone, BufferAttribute, BufferGeometry, Color, Euler, Group, Matrix4, Mesh, NoColorSpace, PerspectiveCamera,
   PlaneGeometry, Scene, ShaderMaterial, Skeleton, SkinnedMesh, Texture, Vector3,
 } from "three";
 import type { Model } from "./data.js";
@@ -14,6 +14,8 @@ import type { Tuning } from "./types.js";
 const DISTANCE = 3.25;
 const BODY_SHARE = 0.625;
 const DOT_SCALE = 0.00275;
+const FACE = { yaw: 0.2, roll: 0.05 };
+const EYES = { apart: 0.0453, width: 0.0127, height: 0.0256, right: 0.0065, up: 0.0016, front: 0.014 };
 
 export interface Body {
   readonly scene: Scene;
@@ -62,16 +64,17 @@ export function createBody(model: Model): Body {
   });
 
   const head = bones.head!;
-  const headAt = new Vector3(...model.bones.find(([name]) => name === "head")![2]);
-  const eyes = model.eyes.map(([x, y, z, w, h]) => {
+  const face = new Group();
+  face.quaternion.setFromEuler(new Euler(0, FACE.yaw, FACE.roll, "YXZ")).invert();
+  head.add(face);
+  const eyes = eyesOf(model, face).map((at) => {
     const uniforms = {
       col: { value: new Color() }, halo: u.glowC, open: { value: 1 }, smile: { value: 0 }, power: { value: 1 }, wide: { value: 1 },
     };
     const mesh = new Mesh(new PlaneGeometry(6, 6), new ShaderMaterial({ uniforms, vertexShader: EYE_VERTEX, fragmentShader: EYE_FRAGMENT, ...GLOW }));
-    mesh.rotation.set(-0.05, -0.27, -0.13, "YXZ");
     mesh.renderOrder = 3;
-    head.add(mesh);
-    return { mesh, uniforms, at: new Vector3(x, y, z + 0.012).sub(headAt), w: w * 1.02, h: h * 1.02 };
+    face.add(mesh);
+    return { mesh, uniforms, at };
   });
   const ears = new Ears(bones, model);
   u.ears.value = ears.places;
@@ -101,7 +104,7 @@ export function createBody(model: Model): Body {
       group.rotation.set(p.bp, p.by, 0, "YXZ");
       bones.chest!.rotation.set(p.bp * 0.35 + 0.02 * breath, p.by * 0.12, 0);
       bones.chest!.scale.set(1 + 0.014 * breath, 1 + 0.006 * breath, 1 + 0.022 * breath);
-      head.rotation.set(p.hp, p.hy + 0.2, p.hr + 0.05, "YXZ");
+      head.rotation.set(p.hp, p.hy + FACE.yaw, p.hr + FACE.roll, "YXZ");
       head.scale.setScalar(look.headSize);
       bones.armL!.rotation.set(0, p.Lf, -p.La, "ZYX");
       bones.armR!.rotation.set(0, -p.Rf, p.Ra, "ZYX");
@@ -117,7 +120,7 @@ export function createBody(model: Model): Body {
       const gy = clamp(m.gaze.y + p.hp * 0.5, -1, 1);
       for (const e of eyes) {
         e.mesh.position.set(e.at.x + gx * 0.016, e.at.y - gy * 0.012, e.at.z + gx * 0.004);
-        e.mesh.scale.set(e.w * look.eyeSize, e.h * look.eyeSize, 1);
+        e.mesh.scale.set(EYES.width * look.eyeSize, EYES.height * look.eyeSize, 1);
         e.uniforms.open.value = clamp(p.eo * m.lid, 0.07, 1.15);
         e.uniforms.smile.value = clamp(p.es * m.lid);
         e.uniforms.wide.value = p.ew;
@@ -159,6 +162,18 @@ export function createBody(model: Model): Body {
       magic.dispose();
     },
   };
+}
+
+function eyesOf(model: Model, face: Group): Vector3[] {
+  const headAt = new Vector3(...model.bones.find(([name]) => name === "head")![2]);
+  const back = face.quaternion.clone().invert();
+  const [a, b] = model.eyes.map(([x, y, z]) => new Vector3(x, y, z).sub(headAt).applyQuaternion(back)) as [Vector3, Vector3];
+  const slope = (b.z - a.z) / (b.x - a.x);
+  const middle = a.clone().add(b).multiplyScalar(0.5);
+  return [-EYES.apart, EYES.apart].map((side) => {
+    const x = EYES.right + side;
+    return new Vector3(middle.x + x, middle.y + EYES.up, middle.z + x * slope + EYES.front);
+  });
 }
 
 function meshOf({ mesh, layout }: Model): BufferGeometry {
