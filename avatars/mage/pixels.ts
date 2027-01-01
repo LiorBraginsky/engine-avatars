@@ -36,8 +36,11 @@ const PAL = PALETTE.map((h) => (h ? rgba(h) : 0));
 export const K = Object.fromEntries(Object.entries(EXTRA).map(([k, v]) => [k, rgba(v)])) as Record<keyof typeof EXTRA, number>;
 
 const swaps = (pairs: readonly (readonly [string, string])[]): Swap => new Map(pairs.map(([a, b]) => [rgba(a), rgba(b)]));
-const PARTS = new Map<string, Part>();
-for (const [name, [x, y, w, h, data]] of Object.entries(ART)) {
+export const unpacked = new Map<string, Part>();
+function part(name: string): Part {
+  const known = unpacked.get(name);
+  if (known) return known;
+  const [x, y, w, h, data] = ART[name]!;
   const raw = atob(data),
     px = new Uint32Array(w * h);
   for (let i = 0, p = 0; i < raw.length; i += 2) {
@@ -45,7 +48,9 @@ for (const [name, [x, y, w, h, data]] of Object.entries(ART)) {
       c = PAL[raw.charCodeAt(i + 1)] ?? 0;
     for (let j = 0; j < n; j++) px[p++] = c;
   }
-  PARTS.set(name, { x, y, w, h, px });
+  const made = { x, y, w, h, px };
+  unpacked.set(name, made);
+  return made;
 }
 export const FAR = swaps([
   ["b76b42", "86493e"],
@@ -73,7 +78,23 @@ export const rnd = (n: number): number => {
   return v - Math.floor(v);
 };
 export const ease = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - (1 - t) ** 3);
-export const buf = new Uint32Array(W * H);
+export let buf = new Uint32Array(0);
+export const wipe = (): void => {
+  if (buf.length === 0) buf = new Uint32Array(W * H);
+  else buf.fill(0);
+};
+let users = 0;
+export function holdPixels(): () => void {
+  users++;
+  let holding = true;
+  return () => {
+    if (!holding) return;
+    holding = false;
+    if (--users > 0) return;
+    unpacked.clear();
+    buf = new Uint32Array(0);
+  };
+}
 let clip = 999;
 export const clipAt = (x = 999): void => {
   clip = x;
@@ -100,7 +121,7 @@ interface Put {
   readonly minX?: number;
 }
 export function put(name: string, dx = 0, dy = 0, { map, warp, maxX = 999, minX = -99 }: Put = {}): void {
-  const p = PARTS.get(name)!;
+  const p = part(name);
   const pad = warp ? 4 : 0;
   const lights = map === LIT && name.startsWith("h");
   for (let y = -pad; y < p.h + pad; y++)

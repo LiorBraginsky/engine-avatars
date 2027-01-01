@@ -1,6 +1,6 @@
 import { FIGURE_NAMES, type Activity, type FigureName, type IdleAct, type Place, PLACES } from "./types.js";
 import { dash, edge, idle, listening, mute, speaking, stand, thinking } from "./poses.js";
-import { at, buf, type Hand, newHand } from "./pixels.js";
+import { at, type Hand, newHand, wipe } from "./pixels.js";
 import { WORK, working } from "./work.js";
 
 export type State = Exclude<Activity, "attention">;
@@ -144,7 +144,7 @@ export class Motion {
   }
 
   draw(): Framing {
-    buf.fill(0);
+    wipe();
     this.pose();
     return { mirrored: this.mirrored, middle: this.middle() };
   }
