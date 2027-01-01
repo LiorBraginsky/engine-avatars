@@ -8,7 +8,8 @@ comments in the code, no dependency but `three` 0.187.0.
 
 ## Put it in Engine
 
-1. Copy this folder to `apps/overlay/src/presence/spirit/`. `README.md` is not needed there.
+1. Copy this folder to `apps/overlay/src/presence/spirit/`. `README.md` is not needed there, `CHARACTER-LICENSE.md` is.
+   Add the lines below to `NOTICE`.
 2. Where a presence is mounted, choose between the two: `mountAvatar` from `./avatar/index.js` or `./spirit/index.js`.
    Its type is assignable to Engine's `MountAvatar`.
 3. Point the fallback pictures at `stills/`.
@@ -112,13 +113,38 @@ uses `idle`.
   contrast on a pale cape.
 - The model is one piece. Colours and proportions are easy to change, a new garment means a new model.
 
+## License
+
+The code (`*.ts`) is under Apache 2.0. The character is not: `model/`, `stills/` and his look are under
+[CHARACTER-LICENSE.md](CHARACTER-LICENSE.md), all rights reserved by Lior Braginsky, allowed only as part of Engine. For
+Engine's `NOTICE`, with the folder he is copied to:
+
+```
+Characters
+----------
+The characters are NOT under the Apache License. They belong to Lior Braginsky and may be used only
+as part of Engine (see CHARACTER-LICENSE.md in the folder of each character).
+
+- Forest spirit: apps/overlay/src/presence/spirit/model/, apps/overlay/src/presence/spirit/stills/,
+  and the look of the character.
+  License: apps/overlay/src/presence/spirit/CHARACTER-LICENSE.md
+  Made with AI tools: pictures with OpenAI GPT Image, the 3D model with Tripo.
+```
+
+Engine's `NOTICE` and readme say today that the product is under Apache 2.0. They need "except the characters, see
+below" there. If the stills move to another folder, name that folder too.
+
 ## Where he comes from
 
 | Part | Source and terms |
 |---|---|
-| Picture | Generated with GPT Image through OpenRouter |
-| 3D model | Generated from it with the Tripo API, model `v3.5-20261108`. Its API terms of 30.12.2026 give the output to the customer and allow commercial use. Not a legal opinion: read the terms before a public release |
+| Picture | Generated with OpenAI GPT Image through OpenRouter. OpenAI's Services Agreement (4.1): the customer owns the output. OpenRouter's terms (6.1) leave this to the model's terms |
+| 3D model | Generated from it with the Tripo API, model `v3.5-20261108`. Tripo's API terms of 30.12.2026 (5.1): the customer owns the output and may use, modify, distribute and license it commercially |
+| What both ask | Do not use the output to develop competing AI models. Tripo also: do not present it as made by a human, so `NOTICE` says it was made with AI |
 | Skeleton, motion, shaders, figures | Written for this project |
 | `three` | MIT, `THREE-LICENSE.txt`. Engine has it already |
 
 The original model and the script that prepares it are in `assets/spirit` and `scripts/bake-spirit.py`.
+
+Terms were read on 1 January 2027. This is not legal advice: how far copyright protects pictures and models made with AI
+differs between countries.

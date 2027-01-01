@@ -1,0 +1,18 @@
+Engine Avatars
+Copyright 2026-2027 Lior Braginsky
+
+The source code and the orb are licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Characters
+----------
+The characters are NOT under the Apache License. They belong to Lior Braginsky and may be used only
+as part of Engine (see CHARACTER-LICENSE.md in the folder of each character).
+
+- Forest spirit: avatars/spirit/model/, avatars/spirit/stills/, assets/spirit/, docs/spirit-states.png,
+  and the look of the character. License: avatars/spirit/CHARACTER-LICENSE.md
+  Made with AI tools: pictures with OpenAI GPT Image, the 3D model with Tripo.
+
+Third-party software
+--------------------
+- Three.js, MIT License, Copyright three.js authors (avatars/orb/THREE-LICENSE.txt,
+  avatars/spirit/THREE-LICENSE.txt)

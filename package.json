@@ -2,6 +2,7 @@
   "name": "engine-avatars",
   "version": "0.1.0",
   "private": true,
+  "license": "Apache-2.0 AND LicenseRef-Engine-Character",
   "description": "Animated faces for a voice assistant: an orb and a forest spirit. One canvas, one function.",
   "type": "module",
   "exports": {

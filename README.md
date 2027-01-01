@@ -87,3 +87,13 @@ taken from the microphone.
 
 State and mood are two layers that blend, so the 48 combinations come from 14 entries in `looks.ts`. Voice
 loudness is kept as a short history, which is why it travels through the body as waves.
+
+## License
+
+| | License |
+|---|---|
+| Source code, and the orb | [Apache 2.0](LICENSE) |
+| The forest spirit: model, texture, pictures and look | [Engine Character License](avatars/spirit/CHARACTER-LICENSE.md): all rights reserved, allowed only as part of Engine |
+
+[NOTICE](NOTICE) names the exact files. A new character gets a copy of `CHARACTER-LICENSE.md` in its own folder, unchanged,
+and an entry in `NOTICE`.
