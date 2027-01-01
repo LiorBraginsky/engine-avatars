@@ -6,6 +6,7 @@ import type { Model } from "./data.js";
 import { BODY_FRAGMENT, BODY_VERTEX, EYE_FRAGMENT, EYE_VERTEX } from "./glsl.js";
 import { GLOW, Magic, paint, Sparks } from "./light.js";
 import type { Motion } from "./motion.js";
+import { Ears } from "./ears.js";
 import { clamp } from "./num.js";
 import { Springs } from "./springs.js";
 import type { Tuning } from "./types.js";
@@ -43,7 +44,7 @@ export function createBody(model: Model): Body {
 
   const u = {
     map: { value: skin }, glowC: { value: new Color() }, tint: { value: new Color() }, glow: { value: 0 }, level: { value: 0 },
-    sat: { value: 1 }, trans: { value: 0.5 }, time: { value: 0 }, face: { value: 1 }, mag: { value: 0 }, magC: { value: new Color() },
+    sat: { value: 1 }, trans: { value: 0.5 }, time: { value: 0 }, face: { value: 1 }, dent: { value: 0 }, ears: { value: [] as readonly Vector3[] }, mag: { value: 0 }, magC: { value: new Color() },
   };
   const geometry = meshOf(model);
   const { bones, root } = skeletonOf(model);
@@ -72,6 +73,8 @@ export function createBody(model: Model): Body {
     head.add(mesh);
     return { mesh, uniforms, at: new Vector3(x, y, z + 0.012).sub(headAt), w: w * 1.02, h: h * 1.02 };
   });
+  const ears = new Ears(bones, model);
+  u.ears.value = ears.places;
   const springs = new Springs(bones);
   const sparks = new Sparks(scene, u.glowC.value);
   const magic = new Magic(scene);
@@ -102,11 +105,11 @@ export function createBody(model: Model): Body {
       head.scale.setScalar(look.headSize);
       bones.armL!.rotation.set(0, p.Lf, -p.La, "ZYX");
       bones.armR!.rotation.set(0, -p.Rf, p.Ra, "ZYX");
-      bones.armL!.scale.setScalar(p.ar);
-      bones.armR!.scale.setScalar(p.ar);
       bones.handL!.rotation.set(0, p.lf, -p.la, "ZYX");
       bones.handR!.rotation.set(0, -p.rf, p.ra, "ZYX");
       scene.updateMatrixWorld(true);
+      ears.step(m.covering, t);
+      u.dent.value = ears.press;
       springs.step(dt, t, m.vx, m.vy, look.capeSoftness);
       group.updateMatrixWorld(true);
 

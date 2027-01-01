@@ -5,7 +5,7 @@ export const REST = {
   by: 0, bp: 0, br: 0, up: 0,
   hy: 0, hp: 0, hr: 0,
   La: 0, Lf: 0.1, Ra: 0, Rf: 0.1,
-  la: 0, lf: 0, ra: 0, rf: 0, ar: 1,
+  la: 0, lf: 0, ra: 0, rf: 0,
   eo: 1, es: 0, ew: 1,
   g: 0.25,
 };
@@ -15,7 +15,7 @@ export const JOINTS = Object.keys(REST) as Joint[];
 
 export const FREQUENCY: Readonly<Record<Joint, number>> = {
   by: 5, bp: 5, br: 5, up: 5, hy: 7.5, hp: 7.5, hr: 7.5, La: 8, Lf: 8, Ra: 8, Rf: 8,
-  la: 11, lf: 11, ra: 11, rf: 11, ar: 8, eo: 16, es: 16, ew: 16, g: 6,
+  la: 11, lf: 11, ra: 11, rf: 11, eo: 16, es: 16, ew: 16, g: 6,
 };
 
 export interface Now {
@@ -74,9 +74,7 @@ export const ACTS: Readonly<Record<Act, (now: Now) => Partial<Pose>>> = {
   }),
 };
 
-export const MUTED: Partial<Pose> = {
-  ar: 1.5, La: 1.55, Lf: 0.3, la: 0.55, lf: 0, Ra: 1.55, Rf: 0.33, ra: 0.66, rf: 0, hp: 0.1, hy: 0, hr: 0, by: 0, eo: 0.12, es: 0,
-};
+export const MUTED: Partial<Pose> = { hp: 0.1, hy: 0, hr: 0, by: 0, eo: 0.12, es: 0 };
 
 export const ACT_NAMES = Object.keys(ACTS) as Act[];
 

@@ -71,13 +71,12 @@ describe("motion", () => {
   });
   it("covers his ears when idle or listening, and frees his hands to work", () => {
     const m = make();
-    const open = m.pose.La;
     m.setMuted(true);
     run(m, 2);
-    expect(m.pose.La).toBeGreaterThan(open + 1);
+    expect(m.covering).toBeGreaterThan(0.99);
     m.setState("working");
     run(m, 2);
-    expect(m.pose.La).toBeLessThan(1);
+    expect(m.covering).toBeLessThan(0.01);
   });
   it("stays finite when the state changes all the time", () => {
     const m = make();

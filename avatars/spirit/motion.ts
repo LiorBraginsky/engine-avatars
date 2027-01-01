@@ -112,6 +112,10 @@ export class Motion {
     this.muted = on;
   }
 
+  get covering(): number {
+    return this.cover * (1 - this.flying);
+  }
+
   private get coverGoal(): number {
     return this.muted && (this.activity === "idle" || this.activity === "listening") ? 1 : 0;
   }
@@ -168,7 +172,7 @@ export class Motion {
     this.vy += (this.goalY - this.vy) * chase(7, dt);
     this.flying = clamp(Math.hypot(this.vx, this.vy) * 1.25);
     this.side += (sideOf(this.place) - this.side) * chase(5, dt);
-    this.cover += (this.coverGoal - this.cover) * chase(9, dt);
+    this.cover += (this.coverGoal - this.cover) * chase(6, dt);
     this.peekAmount += ((this.place !== "free" && this.peeking ? 1 : 0) - this.peekAmount) * chase(5, dt);
 
     if (this.activity === "working") this.beat(dt * speed);
@@ -247,7 +251,7 @@ export class Motion {
     goal.bp += 0.02 * sin(t * 1.25 + 1);
     if (this.flying > 0.01) this.fly(goal);
     if (Math.abs(this.side) * (1 - this.flying) > 0.01) this.lean(goal);
-    for (const j of JOINTS) goal[j] = lerp(goal[j], MUTED[j] ?? goal[j], this.cover * (1 - this.flying));
+    for (const j of JOINTS) goal[j] = lerp(goal[j], MUTED[j] ?? goal[j], this.covering);
     const free = 1 - 0.6 * this.flying;
     goal.hy += this.gaze.x * 0.5 * free;
     goal.hp += this.gaze.y * 0.32 * free;

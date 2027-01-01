@@ -32,7 +32,7 @@ spirit?.setPlace("right");
 | `setLevel` | Voice loudness 0..1. Moves him in `listening`. In `speaking` he talks by himself; if a level above 0 arrives, he follows it until it has been silent for 3 s |
 | `setMood`, `setTheme` | Accepted, no effect: he has no moods yet and looks the same on light and dark |
 | `setReducedMotion` | One still pose for each state, redrawn only when something changes |
-| `pose`, `paint` | `at` is `Date.now()`, `values` is 64 finite numbers. `paint(from)` draws at once, and ignores a pose it does not know, such as the orb's. The state stays what the host has set |
+| `pose`, `paint` | `at` is `Date.now()`, `values` is 62 finite numbers. `paint(from)` draws at once, and ignores a pose it does not know, such as the orb's. The state stays what the host has set |
 | `wake`, `destroy` | As the orb. The same canvas may be mounted again |
 
 `mountAvatar` returns `null` without WebGL. It returns before the model has loaded; what you call meanwhile is kept,
@@ -46,7 +46,7 @@ All of these are optional: without them he still works, but never flies, leans o
 | Call | When to call it |
 |---|---|
 | `setPlace("free" \| "left" \| "right")` | At the **start** of the 420 ms glide. He turns and flies for that time, then leans on the edge with his face to the screen. Call `"free"` when he leaves. The window is still moved by Engine |
-| `setMuted(on)` | The microphone is muted. Hands over his ears, eyes closed, in `idle` and `listening`. In the other states he needs his hands, so a muted sign of Engine's own is still useful |
+| `setMuted(on)` | The microphone is muted. He presses his palms to the sides of the hood, which gives way under them, and closes his eyes, in `idle` and `listening`. In the other states he needs his hands, so a muted sign of Engine's own is still useful |
 | `setFigures(names \| null)` | Which figures he shapes while working, see below |
 | `peek(on)` | At an edge, the pointer came near: he leans out |
 | `setVelocity(x, y)` | The person drags the window: movement in units of 1.5 window widths per second, -1..1, then `(0, 0)` |
@@ -90,6 +90,7 @@ size, cape softness, speed, size and colours of the figures.
 | `mount.ts`, `stage.ts` | Frames, visibility, lifecycle, and the one WebGL context all spirits on a page share |
 | `motion.ts`, `acts.ts` | State, flight, edge and voice become a pose. Acts give goals, springs carry the body there |
 | `body.ts`, `springs.ts`, `glsl.ts` | Skeleton, cloth that trails, shaders |
+| `ears.ts` | Muted: palms follow the head and rest on the hood |
 | `light.ts`, `figures.ts` | Sparks and the figures |
 | `data.ts`, `model/` | The model: mesh 1.70 MB, texture 0.28 MB |
 | `stills/` | Fallback pictures, 448 px, with the room of the canvas around him |

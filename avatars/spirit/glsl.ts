@@ -2,6 +2,8 @@ export const BODY_VERTEX = `#include <common>
 #include <skinning_pars_vertex>
 varying vec2 vUv;
 varying vec3 vN,vV,vR;
+uniform float dent;
+uniform vec3 ears[2];
 void main(){vUv=uv;
 vR=position;
 #include <skinbase_vertex>
@@ -10,6 +12,13 @@ vR=position;
 #include <defaultnormal_vertex>
 vN=normalize(transformedNormal);
 #include <begin_vertex>
+float hood=smoothstep(.04,.07,position.y)*dent;
+for(int i=0;i<2;i++){vec3 q=position-ears[i];
+q.y*=.8;
+transformed.x-=sign(ears[i].x)*.062*hood*exp(-dot(q,q)*190.);
+}
+transformed.x-=(position.x+.02)*.03*hood;
+transformed.y+=.014*hood*smoothstep(.12,.3,position.y);
 #include <skinning_vertex>
 #include <project_vertex>
 vV=-mvPosition.xyz;
@@ -17,6 +26,8 @@ vV=-mvPosition.xyz;
 export const BODY_FRAGMENT = `uniform sampler2D map;
 uniform vec3 glowC,tint;
 uniform vec3 magC;
+uniform vec3 ears[2];
+uniform float dent;
 uniform float glow,level,sat,trans,time,face,mag;
 varying vec2 vUv;
 varying vec3 vN,vV,vR;
@@ -43,6 +54,9 @@ c*=1.-.62*min(mr,1.);
 c+=magC*mr*(edge*1.1+.16*clamp(N.z,0.,1.)+.05);
 vec3 mf=vR-vec3(-.03,.06,.14);
 c+=magC*exp(-dot(mf,mf)*70.)*mag*.22*clamp(.4-N.y,0.,1.);
+for(int i=0;i<2;i++){vec3 q2=vR-ears[i];
+c*=1.-.3*dent*exp(-dot(q2,q2)*170.)*smoothstep(.04,.07,vR.y);
+}
 float low=smoothstep(-.12,-.46,vR.y),a=1.-cloth*trans*(.16+.42*low+.25*edge);
 a*=1.-trans*smoothstep(-.44,-.52,vR.y)*.7;
 gl_FragColor=vec4(c*a,a);
