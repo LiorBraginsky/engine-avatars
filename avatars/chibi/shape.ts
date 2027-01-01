@@ -1,6 +1,7 @@
 import { ASLEEP, type BodyName, EDGE_CUT, KNUCKLES, PARTS, type Sleeper, TYPING_HANDS } from "./data.js";
-import type { Motion, Warp } from "./motion.js";
+import type { Motion } from "./motion.js";
 import { clamp, DEG, dome, Follower, type Map2, mix, type Pt, smooth, turn } from "./num.js";
+import type { Warp } from "./puppet.js";
 
 const MIDDLE: Pt = [915, 640];
 const NECK: Pt = [1010, 935];
