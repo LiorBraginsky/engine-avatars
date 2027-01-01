@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "avatars/spirit", "avatars/mage", "test", "vite.config.ts"]
+  "include": ["src", "avatars/spirit", "avatars/mage", "avatars/chibi", "test", "vite.config.ts"]
 }

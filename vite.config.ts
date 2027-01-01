@@ -35,5 +35,5 @@ const embeddable: BuildOptions = {
 export default defineConfig(({ mode }) => ({
   server: { port: 5199, strictPort: true, host: "localhost" },
   plugins: mode === "artifact" ? [singleFile()] : [],
-  build: mode === "artifact" ? { outDir: "dist-artifact" } : mode === "module" ? embeddable : { rolldownOptions: { input: ["index.html", "spirit.html", "mage.html"] } },
+  build: mode === "artifact" ? { outDir: "dist-artifact" } : mode === "module" ? embeddable : { rolldownOptions: { input: ["index.html", "spirit.html", "mage.html", "chibi.html"] } },
 }));
