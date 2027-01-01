@@ -32,6 +32,7 @@ export interface Tuning {
   eyeSize: number;
   headSize: number;
   glow: number;
+  sparkle: number;
   saturation: number;
   speed: number;
   magicSize: number;

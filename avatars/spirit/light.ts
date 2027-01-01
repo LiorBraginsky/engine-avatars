@@ -1,9 +1,9 @@
 import {
-  type Blending, BufferAttribute, BufferGeometry, Color, CustomBlending, Euler, type Matrix4, Mesh, OneFactor,
+  type Blending, type Bone, BufferAttribute, BufferGeometry, Color, CustomBlending, Euler, type Matrix4, Mesh, OneFactor,
   OneMinusSrcAlphaFactor, PlaneGeometry, Points, Quaternion, type Scene, ShaderMaterial, Vector3,
 } from "three";
 import { FIGURES } from "./figures.js";
-import { DOT_VERTEX, DUSK_FRAGMENT, DUSK_VERTEX, FIGURE_FRAGMENT, SPARK_FRAGMENT } from "./glsl.js";
+import { DOT_VERTEX, DUSK_FRAGMENT, DUSK_VERTEX, FIGURE_FRAGMENT, HEART_FRAGMENT, SPARK_FRAGMENT } from "./glsl.js";
 import type { Motion } from "./motion.js";
 import { chase, clamp, lerp, TAU } from "./num.js";
 import type { Tuning } from "./types.js";
@@ -48,6 +48,25 @@ class Dots {
   }
 }
 
+export class Heart {
+  private readonly mesh: Mesh<PlaneGeometry, ShaderMaterial>;
+  constructor(chest: Bone, color: Color) {
+    const uniforms = { col: { value: color }, a: { value: 0 }, t: { value: 0 } };
+    this.mesh = new Mesh(new PlaneGeometry(0.46, 0.46), new ShaderMaterial({ uniforms, vertexShader: DUSK_VERTEX, fragmentShader: HEART_FRAGMENT, ...GLOW, depthTest: false }));
+    this.mesh.position.set(-0.008, 0.088, 0.12);
+    this.mesh.renderOrder = 2;
+    chest.add(this.mesh);
+  }
+  step(t: number, power: number): void {
+    this.mesh.material.uniforms.t!.value = t;
+    this.mesh.material.uniforms.a!.value = power;
+  }
+  dispose(): void {
+    this.mesh.geometry.dispose();
+    this.mesh.material.dispose();
+  }
+}
+
 interface Spark {
   age: number;
   life: number;
@@ -57,6 +76,7 @@ interface Spark {
 }
 
 const SPARKS = 38;
+const MOTES = 26;
 const IDEAS = [{ pace: 1.3, phase: 6, size: 15 }, { pace: -1, phase: 7, size: 9 }] as const;
 
 export class Sparks {
@@ -67,7 +87,7 @@ export class Sparks {
   private readonly v = new Vector3();
 
   constructor(scene: Scene, color: Color) {
-    this.dots = new Dots(SPARKS + IDEAS.length, SPARK_FRAGMENT, color, 4, true);
+    this.dots = new Dots(SPARKS + IDEAS.length + MOTES, SPARK_FRAGMENT, color, 4, true);
     scene.add(this.dots.points);
   }
   setPx(px: number): void {
@@ -89,9 +109,10 @@ export class Sparks {
       s.v.set(cos(a) * speed, sin(a) * speed, 0.05);
     }
   }
-  step(dt: number, m: Motion, body: Matrix4, glow: number): void {
+  step(dt: number, m: Motion, body: Matrix4, look: Tuning): void {
+    const glow = look.glow * look.sparkle;
     const settled = m.flying < 0.2;
-    const rate = m.state === "working" && settled ? 7 : m.state === "speaking" ? 3 + m.voice * 16 : m.state === "thinking" ? 2.5 : 0.7;
+    const rate = m.state === "working" && settled ? 7 : m.state === "speaking" ? 6 + m.voice * 20 : m.state === "thinking" ? 2.5 : 2;
     this.debt += dt * (rate + m.flying * 22);
     while (this.debt > 1) {
       this.debt--;
@@ -99,7 +120,7 @@ export class Sparks {
       if (!s) continue;
       s.age = 0;
       s.life = 1 + Math.random() * 1.5;
-      s.size = 3 + Math.random() * 6;
+      s.size = 5 + Math.random() * 8;
       s.p.set((Math.random() - 0.5) * 0.42, -0.35 + Math.random() * 0.6, 0.06 + Math.random() * 0.12).applyMatrix4(body);
       s.v.set((Math.random() - 0.5) * 0.07, 0.05 + Math.random() * 0.08, 0);
     }
@@ -116,6 +137,16 @@ export class Sparks {
       const a = m.t * pace + phase;
       this.dots.set(SPARKS + i, near.x + 0.07 * cos(a), near.y + 0.05 * sin(a * 1.3), near.z, size, this.ideas * (0.75 + 0.25 * sin(m.t * 3)));
     });
+    for (let i = 0; i < MOTES; i++) {
+      const own = (i * 0.618) % 1;
+      const a = i * 2.4 + m.t * (0.16 + 0.2 * own) * (i % 2 ? 1 : -1);
+      const wide = 0.2 + 0.13 * ((i * 0.377) % 1);
+      const y = -0.42 + 0.84 * ((own + m.t * 0.012 * (1 + own)) % 1);
+      near.set(-0.01 + wide * cos(a), y + 0.02 * sin(m.t * 0.8 + i), wide * 0.75 * sin(a)).applyMatrix4(body);
+      const ends = clamp((0.42 - Math.abs(y)) * 9);
+      const twinkle = (0.5 + 0.5 * sin(m.t * (1.1 + 1.7 * own) + i * 1.9)) ** 2;
+      this.dots.set(SPARKS + IDEAS.length + i, near.x, near.y, near.z, 6 + 8 * own * own + 3 * twinkle, ends * (0.16 + 0.84 * twinkle) * glow);
+    }
     this.dots.upload();
   }
   dispose(): void {

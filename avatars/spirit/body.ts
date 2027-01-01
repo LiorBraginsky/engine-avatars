@@ -4,7 +4,7 @@ import {
 } from "three";
 import type { Model } from "./data.js";
 import { BODY_FRAGMENT, BODY_VERTEX, EYE_FRAGMENT, EYE_VERTEX } from "./glsl.js";
-import { GLOW, Magic, paint, Sparks } from "./light.js";
+import { GLOW, Heart, Magic, paint, Sparks } from "./light.js";
 import type { Motion } from "./motion.js";
 import { Ears } from "./ears.js";
 import { clamp } from "./num.js";
@@ -46,7 +46,7 @@ export function createBody(model: Model): Body {
 
   const u = {
     map: { value: skin }, glowC: { value: new Color() }, tint: { value: new Color() }, glow: { value: 0 }, level: { value: 0 },
-    sat: { value: 1 }, trans: { value: 0.5 }, time: { value: 0 }, face: { value: 1 }, dent: { value: 0 }, ears: { value: [] as readonly Vector3[] }, mag: { value: 0 }, magC: { value: new Color() },
+    sat: { value: 1 }, trans: { value: 0.5 }, time: { value: 0 }, face: { value: 1 }, dent: { value: 0 }, ears: { value: [] as readonly Vector3[] }, mag: { value: 0 }, pulse: { value: 1 }, magC: { value: new Color() },
   };
   const geometry = meshOf(model);
   const { bones, root } = skeletonOf(model);
@@ -80,6 +80,7 @@ export function createBody(model: Model): Body {
   u.ears.value = ears.places;
   const springs = new Springs(bones);
   const sparks = new Sparks(scene, u.glowC.value);
+  const heart = new Heart(bones.chest!, u.glowC.value);
   const magic = new Magic(scene);
 
   return {
@@ -128,10 +129,12 @@ export function createBody(model: Model): Body {
       }
       u.glow.value = p.g * look.glow * (1 + 0.12 * Math.sin(t * 2.3));
       u.level.value = m.state === "speaking" || m.state === "listening" ? m.voice * look.glow : 0;
+      u.pulse.value = 0.86 + 0.2 * Math.sin(t * 1.7) + 0.08 * Math.sin(t * 4.3 + 1);
+      heart.step(t, (0.3 + u.glow.value * 0.55 + u.level.value * 0.8) * u.pulse.value * (1 - 0.7 * magic.amount));
       u.face.value = clamp(p.eo + 0.2, 0.2, 1);
       u.time.value = t;
       magic.step(dt, m, bones.handL!.matrixWorld, bones.handR!.matrixWorld, look);
-      sparks.step(dt, m, group.matrixWorld, look.glow);
+      sparks.step(dt, m, group.matrixWorld, look);
       u.mag.value = magic.amount * (0.75 + 0.5 * magic.flash) * Math.min(1.3, look.glow);
       u.magC.value.copy(magic.color);
     },
@@ -158,6 +161,7 @@ export function createBody(model: Model): Body {
         e.mesh.geometry.dispose();
         e.mesh.material.dispose();
       }
+      heart.dispose();
       sparks.dispose();
       magic.dispose();
     },
