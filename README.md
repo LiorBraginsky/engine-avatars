@@ -29,6 +29,16 @@ shapes figures of light while it works, and covers its ears when muted.
 Copy [`avatars/spirit`](avatars/spirit) and read its [README](avatars/spirit/README.md). `npm run dev`, then
 http://localhost:5199/spirit.html, shows every state.
 
+## The pixel mage
+
+A third character with the same contract: a 2D wizard on a grid of whole pixels, 12 drawings a second, no WebGL and no
+dependencies. He writes spells in a book while he works and dashes to the edge of the screen.
+
+![Idle, listening, thinking, working, speaking, muted](docs/mage-states.png)
+
+Copy [`avatars/mage`](avatars/mage) and read its [README](avatars/mage/README.md). Every state is at
+http://localhost:5199/mage.html.
+
 ## Put the orb in an app
 
 Copy the folder [`avatars/orb`](avatars/orb). It is one JavaScript file with its types, and needs nothing else.
@@ -94,6 +104,7 @@ loudness is kept as a short history, which is why it travels through the body as
 |---|---|
 | Source code, and the orb | [Apache 2.0](LICENSE) |
 | The forest spirit: model, texture, pictures and look | [Engine Character License](avatars/spirit/CHARACTER-LICENSE.md): all rights reserved, allowed only as part of Engine |
+| The pixel mage: pixel art, pictures and look | The same terms, [in his folder](avatars/mage/CHARACTER-LICENSE.md) |
 
 [NOTICE](NOTICE) names the exact files. A new character gets a copy of `CHARACTER-LICENSE.md` in its own folder, unchanged,
 and an entry in `NOTICE`.

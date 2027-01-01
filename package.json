@@ -3,14 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "license": "Apache-2.0 AND LicenseRef-Engine-Character",
-  "description": "Animated faces for a voice assistant: an orb and a forest spirit. One canvas, one function.",
+  "description": "Animated faces for a voice assistant: an orb, a forest spirit and a pixel mage. One canvas, one function.",
   "type": "module",
   "exports": {
     ".": {
       "types": "./avatars/orb/mount-avatar.d.ts",
       "default": "./avatars/orb/mount-avatar.js"
     },
-    "./spirit": "./avatars/spirit/index.ts"
+    "./spirit": "./avatars/spirit/index.ts",
+    "./mage": "./avatars/mage/index.ts"
   },
   "files": [
     "avatars"
@@ -25,7 +26,8 @@
     "build:module": "tsc --noEmit && vite build --mode module && npm run types:module && cp node_modules/three/LICENSE avatars/orb/THREE-LICENSE.txt",
     "types:module": "tsc --ignoreConfig --declaration --emitDeclarationOnly --target es2022 --outDir avatars/orb src/avatar/types.ts",
     "previews": "node scripts/previews.mjs",
-    "stills:spirit": "node scripts/spirit-stills.mjs"
+    "stills:spirit": "node scripts/spirit-stills.mjs",
+    "stills:mage": "node scripts/mage-stills.mjs"
   },
   "devDependencies": {
     "@types/three": "^0.187.0",
