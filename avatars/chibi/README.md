@@ -82,7 +82,9 @@ wholly on the visible half.
 | | |
 |---|---|
 | `mount.ts` | Frames, visibility, lifecycle |
-| `motion.ts` | What it does on each step: states, edge, naps, looks. No DOM |
+| `motion.ts` | What it does on each step: states, naps, looks, typing, mute. No DOM |
+| `moves.ts` | The ways between poses: glide, run, hop, sitting down, standing up |
+| `puppet.ts` | What moves: the posture, springs, hands and sparks |
 | `data.ts` | The poses, the ways between them and the points that line the drawings up |
 | `shape.ts`, `body.ts` | How each layer bends, and the order of the layers |
 | `stage.ts` | The shared WebGL canvas and the textures |

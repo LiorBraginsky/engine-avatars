@@ -1,13 +1,16 @@
-import type { Motion, Spark } from "./motion.js";
+import type { Motion } from "./motion.js";
 import { clamp, smooth } from "./num.js";
+import type { Spark } from "./puppet.js";
 
 export const FX_BOX = [0, 0, 2048, 2048] as const;
 export const FX_SIZE = [512, 512] as const;
 const INK = "#2a1d22";
 const CREAM = "#fff6ec";
-const ZED = new Path2D("M-.45-.5L.45-.5L-.45.5L.45.5");
+const ZED = "M-.45-.5L.45-.5L-.45.5L.45.5";
 
 export class Effects {
+  private zed: Path2D | undefined;
+
   constructor(readonly c: CanvasRenderingContext2D) {}
 
   draw(m: Motion): boolean {
@@ -39,7 +42,7 @@ export class Effects {
   }
 
   private snore(t: number, left: boolean): void {
-    const { c } = this;
+    const { c } = this, zed = (this.zed ??= new Path2D(ZED));
     for (let i = 0; i < 3; i++) {
       const u = (t * 0.36 + i / 3) % 1, size = 34 + u * 58, x = 940 - u * 190 + Math.sin(u * 7) * 24;
       c.save();
@@ -50,7 +53,7 @@ export class Effects {
       for (const [width, color] of [[26, INK], [12, CREAM]] as const) {
         c.lineWidth = width / size;
         c.strokeStyle = color;
-        c.stroke(ZED);
+        c.stroke(zed);
       }
       c.restore();
     }

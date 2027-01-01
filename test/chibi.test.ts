@@ -15,6 +15,13 @@ const make = (state: ConstructorParameters<typeof Motion>[0] = "idle", place: Co
 const BODY = { idle: "pockets", listening: "listen", thinking: "think", working: "work", speaking: "speak" } as const;
 const STATES = Object.keys(BODY) as (keyof typeof BODY)[];
 
+describe("import", () => {
+  it("needs no browser", async () => {
+    expect("Path2D" in globalThis || "document" in globalThis).toBe(false);
+    expect((await import("../avatars/chibi/index.js")).mountAvatar).toBeTypeOf("function");
+  });
+});
+
 describe("states", () => {
   it("every state is reached from every other, at every place, muted or not", () => {
     for (const a of STATES) for (const b of STATES) for (const place of ["free", "left", "right"] as const) for (const muted of [false, true]) {
