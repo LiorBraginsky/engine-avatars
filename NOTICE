@@ -14,6 +14,9 @@ as part of Engine (see CHARACTER-LICENSE.md in the folder of each character).
 - Pixel mage: avatars/mage/art.ts, avatars/mage/stills/, assets/mage/, docs/mage-states.png,
   and the look of the character. License: avatars/mage/CHARACTER-LICENSE.md
   Made with AI tools: pictures with Google Nano Banana 3. Parts of him are drawn by code.
+- Chibi: avatars/chibi/model/, avatars/chibi/stills/, assets/chibi/, docs/chibi-states.png,
+  and the look of the character. License: avatars/chibi/CHARACTER-LICENSE.md
+  Made with AI tools: pictures with OpenAI GPT Image. Eyes, brows and mouth are drawn by code.
 
 Third-party software
 --------------------
