@@ -40,7 +40,7 @@ A small anime character with cat ears, a blue streak in the hair and a hoodie. I
 they shift with depth, so the face changes its shape as the head turns.
 
 - **Listening**: leans in with a hand behind the ear
-- **Thinking**: a finger at the cheek, eyes up
+- **Thinking**: a finger at the chin, eyes up
 - **Working**: hops, sits down in the air, catches a laptop and types, finger by finger
 - **Muted**: turns away with both ears covered, and sometimes peeks with one eye
 - **At the edge**: looks out from behind it, or dozes off with the back against it
