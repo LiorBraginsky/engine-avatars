@@ -1,5 +1,5 @@
 /**
- * Renders the GIFs and the screenshot for the readmes: `npm run previews`.
+ * Renders the GIFs and the screenshot for the readme of the orb: `npm run previews`.
  *
  * Frames are stepped by hand, not recorded, so every run is even. Needs Google Chrome and ffmpeg.
  */
@@ -13,11 +13,6 @@ import { createServer } from "vite";
 const FPS = 20; // GIF counts time in hundredths of a second, so 30 would be uneven
 const FADE = 0.6; // seconds the end melts into the beginning, so a loop has no seam
 const BACKGROUND = "#101116";
-/** [seconds, activity, mood, talking] */
-const CONVERSATION = [
-  [1.2, "idle", "neutral", false], [2.2, "listening", "neutral", true], [1.8, "thinking", "curious", false],
-  [3.8, "working", "focused", false], [2.4, "speaking", "joyful", true], [1.8, "attention", "neutral", false], [0.6, "idle", "neutral", false],
-];
 const STATES = [["idle", 4], ["listening", 3.6], ["thinking", 3.6], ["working", 7.6], ["speaking", 3.6], ["attention", 5.6]];
 
 const server = await createServer({ server: { port: 5198, strictPort: true }, logLevel: "error" });
@@ -84,7 +79,6 @@ mkdirSync("docs", { recursive: true });
 for (const [state, seconds] of STATES) {
   await gif(`avatars/orb/previews/${state}.gif`, [[seconds, state, "neutral", state === "listening" || state === "speaking"]], 240, 64);
 }
-await gif("docs/conversation.gif", CONVERSATION, 280, 64);
 
 // The screenshot: every state at the size it ships in.
 const shot = await browser.newPage({ viewport: { width: 1180, height: 620 }, deviceScaleFactor: 2, colorScheme: "dark" });

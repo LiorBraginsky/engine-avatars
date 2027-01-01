@@ -1,87 +1,135 @@
 # Engine Avatars
 
-An animated orb: the face of **Engine**, a voice assistant for macOS. It shows what the assistant is doing,
-how it feels, and how loud the voice is. Drawn live with Three.js and custom shaders.
+Animated characters for **Engine**, a voice assistant for macOS. Each one shows what the assistant is doing right now:
+waiting, listening, thinking, working or speaking. They are small, live on a transparent canvas, and are drawn by code
+as you watch, not played from a video.
 
-<p align="center"><img src="docs/conversation.gif" width="280" alt="The orb going through a conversation: idle, listening, thinking, working, speaking, attention"></p>
+<p align="center"><img src="docs/company/all.webp" width="100%" alt="The whole company side by side, going through idle, listening, thinking, working and speaking together"></p>
 
-![Every state at 140 and 76 pixels](docs/states.png)
+| | How it is made | Needs | Moods | Hides at the edge |
+|---|---|---|---|---|
+| [Forest spirit](#forest-spirit) | 3D model with a skeleton | Three.js | | yes |
+| [Chibi](#chibi) | 2D anime drawing in layers that bend with depth | nothing | | yes |
+| [Pixel mage](#pixel-mage) | 2D pixel art, 12 drawings a second | nothing | | yes |
+| [Mosaic orb](#mosaic-orb) | 3D surface of lines and dots, all in shaders | nothing, Three.js is inside | 8 | |
 
-| State | What you see |
-|---|---|
-| `idle` | A calm globe wrapped in crossing lines |
-| `listening` | The surface heaves softly, and your voice travels **inwards** |
-| `thinking` | The lines wind into a vortex |
-| `working` | The whole body refolds: torus, cube, hourglass, diamond |
-| `speaking` | Tall waves, and the voice travels **outwards** |
-| `attention` | Light streams in and the face sinks into a funnel |
+All of them answer to the same calls, so an app can swap one for another.
 
-In every state but `idle`, blots of dots wander over the globe, and everywhere but `idle` and `working` dashes join them.
-Eight moods lie on top of any state: `neutral`, `joyful`, `playful`, `calm`, `focused`, `concerned`, `curious`, `grumpy`.
+## Forest spirit
 
-## The forest spirit
+<img src="docs/company/spirit.webp" align="right" width="400" alt="The forest spirit in every state, with his ears covered, and behind the edge of the screen">
 
-A second character with the same contract: a 3D body on a skeleton that hides behind the edge of the screen,
-shapes figures of light while it works, and covers its ears when muted.
+A quiet creature in a hood of leaves, with a light glowing deep in his chest. Fireflies and a butterfly or two keep him
+company.
 
-![Idle, listening, thinking, working, speaking, muted](docs/spirit-states.png)
+- **Listening**: turns to you and moves with your voice
+- **Thinking**: looks aside while streams of light circle him
+- **Working**: shapes figures of light between his hands: a star, a crystal, a flower, a galaxy and five more
+- **Muted**: presses his palms to the hood and closes his eyes
+- **At the edge**: flies there and leans out from behind it
 
-Copy [`avatars/spirit`](avatars/spirit) and read its [README](avatars/spirit/README.md). `npm run dev`, then
-http://localhost:5199/spirit.html, shows every state.
+[Code](avatars/spirit) and [how to use him](avatars/spirit/README.md)
 
-## The pixel mage
+<br clear="both">
 
-A third character with the same contract: a 2D wizard on a grid of whole pixels, 12 drawings a second, no WebGL and no
-dependencies. He writes spells in a book while he works and dashes to the edge of the screen.
+## Chibi
 
-![Idle, listening, thinking, working, speaking, muted](docs/mage-states.png)
+<img src="docs/company/chibi.webp" align="right" width="400" alt="The chibi in every state, with covered ears, and behind the edge of the screen">
 
-Copy [`avatars/mage`](avatars/mage) and read its [README](avatars/mage/README.md). Every state is at
-http://localhost:5199/mage.html.
+A small anime character with cat ears, a blue streak in the hair and a hoodie. It is a flat drawing cut into layers, and
+they shift with depth, so the face changes its shape as the head turns.
 
-## Put the orb in an app
+- **Listening**: leans in with a hand behind the ear
+- **Thinking**: a finger at the cheek, eyes up
+- **Working**: hops, sits down in the air, catches a laptop and types, finger by finger
+- **Muted**: turns away with both ears covered, and sometimes peeks with one eye
+- **At the edge**: looks out from behind it, or dozes off with the back against it
 
-Copy the folder [`avatars/orb`](avatars/orb). It is one JavaScript file with its types, and needs nothing else.
+[Code](avatars/chibi) and [how to use it](avatars/chibi/README.md)
+
+<br clear="both">
+
+## Pixel mage
+
+<img src="docs/company/mage.webp" align="right" width="400" alt="The pixel mage in every state, with his ears covered, and behind the edge of the screen">
+
+A young wizard with a hat too big for him. Every part of him moves by whole pixels, as in an old game.
+
+- **Idle**: sits on a pile of books under his own stars, and nods off after a while
+- **Listening**: a palm behind the ear, and waves of sound come to his staff
+- **Thinking**: a book hangs in the air and turns its own pages
+- **Working**: writes a spell, and the letters become a golden figure
+- **Muted**: covers his ears, and the star on the staff goes out
+- **At the edge**: dashes there and peeks out
+
+[Code](avatars/mage) and [how to use him](avatars/mage/README.md)
+
+<br clear="both">
+
+## Mosaic orb
+
+<img src="docs/company/orb.webp" align="right" width="400" alt="The orb in every state">
+
+The first of the company: a globe wrapped in crossing lines, with blots of dots wandering over it.
+
+- **Listening**: your voice travels inwards over the surface
+- **Thinking**: the lines wind into a vortex
+- **Working**: the whole body refolds into a torus, a cube, an hourglass and a diamond
+- **Speaking**: tall waves, and the voice travels outwards
+- **Moods**: eight of them lie on top of any state, from `joyful` to `grumpy`
+
+[Code](avatars/orb) and [how to use it](avatars/orb/README.md)
+
+<br clear="both">
+
+## Put one in an app
+
+Copy the folder of the character you want and mount it on a canvas:
 
 ```ts
-import { mountAvatar } from "./avatars/orb/mount-avatar.js";
+import { mountAvatar } from "./avatars/mage/index.js"; // the orb: "./avatars/orb/mount-avatar.js"
 
-const orb = mountAvatar(canvas, { initial: "idle", theme: "dark", onStop: showFallback });
-orb?.setState("speaking");
-orb?.setMood("joyful", 0.6);
-orb?.setLevel(0.4); // voice loudness 0..1, every frame
+const avatar = mountAvatar(canvas, { initial: "idle", onStop: showFallback });
+avatar?.setState("speaking");
+avatar?.setLevel(0.4); // voice loudness 0..1, every frame
 ```
 
-The full contract is in [`avatars/orb/README.md`](avatars/orb/README.md).
+`mountAvatar` returns `null` where the character cannot be drawn: keep a picture for that case. The characters also take
+`setMuted(true)` and `setPlace("right")`, the orb takes `setMood("joyful", 0.6)`. The readme in each folder has the full
+list, the size on screen and what is not tested yet.
 
-## Performance
+## Load
 
-Measured on an M1 Pro in a real `WKWebView` at 2x, the engine a Tauri app uses on macOS:
+Measured on an M1 Pro in a real `WKWebView` at 2x, in percent of one CPU core:
 
-| | Frame rate | Web process | GPU process |
-|---|---|---|---|
-| 22 px, idle | 20 fps | 3.8 % | 3.2 % |
-| 140 px, idle | 30 fps | 5.0 % | 4.8 % |
-| 140 px, speaking | 60 fps | 5.8 % | 7.6 % |
-| 320 px, speaking | 60 fps | 6.6 % | 8.8 % |
-| 140 + 76 + 32 px, all speaking | 60 fps | 6.2 % | 18.0 % |
-| Window hidden | 0 fps | | |
+| | Web process | GPU process |
+|---|---|---|
+| Orb, 140 px, idle | 5.0 % | 4.8 % |
+| Orb, 140 px, speaking | 5.8 % | 7.6 % |
+| Mage, 224 px canvas, idle | 6.0 % | 2.6 % |
+| Mage, 224 px canvas, speaking | 4.6 % | 3.3 % |
 
-Percentages are of one CPU core. No frame came late in any speaking run. One frame takes about 0.5 ms at
-140 px and under 1 ms at 320 px. The first orb on a page takes about 0.2 s to appear, while its shaders compile.
+Nothing is drawn while the window is hidden. The forest spirit and the chibi have not been measured on a Mac yet.
 
-## Work on it
+## Work on them
 
 ```bash
 npm install
-npm run dev            # the playground, http://localhost:5199
+npm run dev            # http://localhost:5199
 npm test
+npm run company        # redraws the moving pictures above (needs Google Chrome and ffmpeg)
+npm run previews       # redraws the orb's GIFs and screenshot
 npm run build:module   # rebuilds avatars/orb
-npm run previews       # redraws the GIFs and the screenshot (needs Google Chrome and ffmpeg)
 ```
 
-In the playground, keys `1`-`6` switch the state and `Shift` + `1`-`8` the mood. A voice can be simulated, or
-taken from the microphone.
+| Page | What is on it |
+|---|---|
+| `/` | The orb: keys `1`-`6` switch the state and `Shift` + `1`-`8` the mood. A voice can be simulated, or taken from the microphone |
+| `/spirit.html` | The forest spirit in every state and size |
+| `/chibi.html` | The chibi in every state and size |
+| `/mage.html` | The pixel mage in every state and size |
+
+The characters are plain TypeScript in `avatars/`. The orb is built from `src/avatar`:
 
 | File | Role |
 |---|---|
@@ -104,6 +152,7 @@ loudness is kept as a short history, which is why it travels through the body as
 |---|---|
 | Source code, and the orb | [Apache 2.0](LICENSE) |
 | The forest spirit: model, texture, pictures and look | [Engine Character License](avatars/spirit/CHARACTER-LICENSE.md): all rights reserved, allowed only as part of Engine |
+| The chibi: drawings, pictures and look | The same terms, [in its folder](avatars/chibi/CHARACTER-LICENSE.md) |
 | The pixel mage: pixel art, pictures and look | The same terms, [in his folder](avatars/mage/CHARACTER-LICENSE.md) |
 
 [NOTICE](NOTICE) names the exact files. A new character gets a copy of `CHARACTER-LICENSE.md` in its own folder, unchanged,

@@ -6,6 +6,22 @@
 | **working** | **speaking** | **attention** |
 | ![working](previews/working.gif) | ![speaking](previews/speaking.gif) | ![attention](previews/attention.gif) |
 
+## States and moods
+
+| State | What you see |
+|---|---|
+| `idle` | A calm globe wrapped in crossing lines |
+| `listening` | The surface heaves softly, and your voice travels **inwards** |
+| `thinking` | The lines wind into a vortex |
+| `working` | The whole body refolds: torus, cube, hourglass, diamond |
+| `speaking` | Tall waves, and the voice travels **outwards** |
+| `attention` | Light streams in and the face sinks into a funnel |
+
+In every state but `idle`, blots of dots wander over the globe, and everywhere but `idle` and `working` dashes join them.
+Eight moods lie on top of any state: `neutral`, `joyful`, `playful`, `calm`, `focused`, `concerned`, `curious`, `grumpy`.
+
+![Every state at 140 and 76 pixels](../../docs/states.png)
+
 ## Files
 
 | File | |
@@ -54,3 +70,19 @@ const orb = mountAvatar(canvas, {
   document for about two seconds. Mount again to bring it back.
 - **Security**: no network, no `eval`, no `innerHTML`. Runs under `default-src 'none'; script-src 'self'`.
 - **`grumpy`** is a joke, never aimed at the person. Whether it may appear is the host app's decision.
+
+## Performance
+
+Measured on an M1 Pro in a real `WKWebView` at 2x, the engine a Tauri app uses on macOS:
+
+| | Frame rate | Web process | GPU process |
+|---|---|---|---|
+| 22 px, idle | 20 fps | 3.8 % | 3.2 % |
+| 140 px, idle | 30 fps | 5.0 % | 4.8 % |
+| 140 px, speaking | 60 fps | 5.8 % | 7.6 % |
+| 320 px, speaking | 60 fps | 6.6 % | 8.8 % |
+| 140 + 76 + 32 px, all speaking | 60 fps | 6.2 % | 18.0 % |
+| Window hidden | 0 fps | | |
+
+Percentages are of one CPU core. No frame came late in any speaking run. One frame takes about 0.5 ms at
+140 px and under 1 ms at 320 px. The first orb on a page takes about 0.2 s to appear, while its shaders compile.

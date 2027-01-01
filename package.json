@@ -26,6 +26,7 @@
     "build:module": "tsc --noEmit && vite build --mode module && npm run types:module && cp node_modules/three/LICENSE avatars/orb/THREE-LICENSE.txt",
     "types:module": "tsc --ignoreConfig --declaration --emitDeclarationOnly --target es2022 --outDir avatars/orb src/avatar/types.ts",
     "previews": "node scripts/previews.mjs",
+    "company": "node scripts/company.mjs",
     "stills:spirit": "node scripts/spirit-stills.mjs",
     "stills:mage": "node scripts/mage-stills.mjs"
   },

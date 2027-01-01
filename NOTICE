@@ -9,9 +9,11 @@ The characters are NOT under the Apache License. They belong to Lior Braginsky a
 as part of Engine (see CHARACTER-LICENSE.md in the folder of each character).
 
 - Forest spirit: avatars/spirit/model/, avatars/spirit/stills/, assets/spirit/, docs/spirit-states.png,
+  docs/company/spirit.webp, docs/company/all.webp,
   and the look of the character. License: avatars/spirit/CHARACTER-LICENSE.md
   Made with AI tools: pictures with OpenAI GPT Image, the 3D model with Tripo.
 - Pixel mage: avatars/mage/art.ts, avatars/mage/stills/, assets/mage/, docs/mage-states.png,
+  docs/company/mage.webp, docs/company/all.webp,
   and the look of the character. License: avatars/mage/CHARACTER-LICENSE.md
   Made with AI tools: pictures with Google Nano Banana 3. Parts of him are drawn by code.
 
