@@ -23,7 +23,7 @@ const CAST = Object.keys(MODULES).filter((name) => existsSync(`.${MODULES[name]}
 const TOGETHER = [[2, "idle"], [3.2, "listening"], [3.2, "thinking"], [7, "working"], [3.4, "speaking"], [0.8, "idle"]];
 const ALONE = [
   [2, "idle"], [3, "listening"], [3, "thinking"], [9, "working"], [3, "speaking"],
-  [2.8, "muted", { muted: true }], [2.4, "at the edge", { place: "right" }], [1.6, "at the edge", { place: "right", peek: true }], [1.2, "idle"],
+  [3.6, "muted", { muted: true }], [1.2, "idle"], [2.4, "at the edge", { place: "right" }], [1.6, "at the edge", { place: "right", peek: true }], [1.2, "idle"],
 ];
 const ORB = [[2, "idle"], [3, "listening"], [3, "thinking"], [7, "working"], [3, "speaking"], [2.6, "attention"], [0.8, "idle"]];
 /** Glow turns blocky when only the changes between frames are stored, so all but the flat pixel art keep whole frames. */
