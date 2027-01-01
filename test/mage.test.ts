@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Motion } from "../avatars/mage/motion.js";
-import { buf, W } from "../avatars/mage/pixels.js";
+import { buf, holdPixels, unpacked, W } from "../avatars/mage/pixels.js";
 import { FIGURE_NAMES } from "../avatars/mage/types.js";
 
 const run = (m: Motion, ticks: number): void => {
@@ -122,5 +122,19 @@ describe("pose", () => {
     expect(m.restore(own.map(() => 1))).toBe(false);
     expect(m.restore(own.map((v, i) => (i === 7 ? NaN : v)))).toBe(false);
     expect(m.restore(own.map((v, i) => (i === 1 ? 99 : v)))).toBe(false);
+  });
+});
+
+describe("memory", () => {
+  it("is let go when the last mage stops, and he can come back", () => {
+    const first = holdPixels(), second = holdPixels();
+    const before = picture(make("working"));
+    first();
+    first();
+    expect(unpacked.size).toBeGreaterThan(0);
+    second();
+    expect(unpacked.size).toBe(0);
+    expect(buf.length).toBe(0);
+    expect(picture(make("working"))).toBe(before);
   });
 });

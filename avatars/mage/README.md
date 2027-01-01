@@ -45,7 +45,7 @@ mage?.setPlace("right");
 | `setMood`, `setTheme` | Accepted, no effect. The option `gentle` has none either |
 | `setReducedMotion` | One still pose for each state, redrawn only when something changes |
 | `pose`, `paint` | `at` is `Date.now()`, `values` is 22 finite numbers. `paint(from)` draws at once, and ignores a pose it does not know, such as the orb's or the spirit's. The state stays what the host has set |
-| `wake`, `destroy` | As the orb. The same canvas may be mounted again |
+| `wake`, `destroy` | As the orb. The same canvas may be mounted again. When the last mage stops, the unpacked drawings are let go; they are unpacked again at the next mount |
 
 `mountAvatar` returns `null` without a 2D context. `onStop` is called when the canvas has been out of the document for two
 seconds. Options also take `place`, `muted` and `tuning`.

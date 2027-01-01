@@ -1,5 +1,5 @@
 import { Motion, type State } from "./motion.js";
-import { buf, H, OX, OY, W } from "./pixels.js";
+import { buf, H, holdPixels, OX, OY, W } from "./pixels.js";
 import type { Activity, MagePose, MountMage, Tuning } from "./types.js";
 
 const BODY = 108;
@@ -19,6 +19,7 @@ export const mountAvatar: MountMage = (canvas, opts = {}) => {
   sheet.height = H;
   const ink = sheet.getContext("2d");
   if (ctx === null || ink === null) return null;
+  const release = holdPixels();
   const image = ink.createImageData(W, H);
   const pixels = new Uint32Array(image.data.buffer);
 
@@ -155,6 +156,8 @@ export const mountAvatar: MountMage = (canvas, opts = {}) => {
     clearTimeout(timer);
     observer.disconnect();
     document.removeEventListener("visibilitychange", ask);
+    sheet.width = sheet.height = 0;
+    release();
   }
   function stop(): void {
     if (!alive) return;
