@@ -29,12 +29,34 @@ async function load(): Promise<Model> {
   return { ...(rig as unknown as Rig), mesh, skin };
 }
 
-let model: Promise<Model> | undefined;
+interface Held {
+  readonly model: Promise<Model>;
+  users: number;
+}
 
-export function loadModel(): Promise<Model> {
-  model ??= load().catch((error: unknown) => {
-    model = undefined;
-    throw error;
-  });
-  return model;
+export interface ModelHold {
+  readonly model: Promise<Model>;
+  release(): void;
+}
+
+let held: Held | undefined;
+
+export function holdModel(from: () => Promise<Model> = load): ModelHold {
+  const mine = (held ??= { model: from(), users: 0 });
+  mine.users++;
+  let holding = true;
+  const forget = (): void => {
+    if (held === mine) held = undefined;
+  };
+  mine.model.catch(forget);
+  return {
+    model: mine.model,
+    release() {
+      if (!holding) return;
+      holding = false;
+      if (--mine.users > 0) return;
+      forget();
+      mine.model.then(({ skin }) => skin.close(), () => undefined);
+    },
+  };
 }

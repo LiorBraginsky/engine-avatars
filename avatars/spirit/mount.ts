@@ -1,5 +1,5 @@
 import { type Body, createBody } from "./body.js";
-import { loadModel } from "./data.js";
+import { holdModel } from "./data.js";
 import { DEFAULTS } from "./looks.js";
 import { Motion } from "./motion.js";
 import { joinStage } from "./stage.js";
@@ -22,6 +22,7 @@ export const mountAvatar: MountSpirit = (canvas, opts = {}) => {
   if (ctx === null) return null;
   const stage = joinStage(() => stop());
   if (stage === null) return null;
+  const held = holdModel();
 
   const look: Tuning = { ...DEFAULTS, ...opts.tuning };
   const motion = new Motion(known(opts.initial ?? "idle"), opts.place ?? "free", () => body?.flash());
@@ -151,7 +152,7 @@ export const mountAvatar: MountSpirit = (canvas, opts = {}) => {
   document.addEventListener("visibilitychange", ask);
 
   async function start(): Promise<void> {
-    const model = await loadModel();
+    const model = await held.model;
     if (!alive) return;
     const made = createBody(model);
     body = made;
@@ -171,6 +172,8 @@ export const mountAvatar: MountSpirit = (canvas, opts = {}) => {
     observer.disconnect();
     document.removeEventListener("visibilitychange", ask);
     body?.dispose();
+    body = undefined;
+    held.release();
     stage!.release();
   }
   function stop(): void {
