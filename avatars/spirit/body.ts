@@ -3,8 +3,9 @@ import {
   PlaneGeometry, Scene, ShaderMaterial, Skeleton, SkinnedMesh, Texture, Vector3,
 } from "three";
 import type { Model } from "./data.js";
+import { Air } from "./air.js";
 import { BODY_FRAGMENT, BODY_VERTEX, EYE_FRAGMENT, EYE_VERTEX } from "./glsl.js";
-import { GLOW, Heart, Magic, paint, Sparks } from "./light.js";
+import { GLOW, Heart, Magic, paint } from "./light.js";
 import type { Motion } from "./motion.js";
 import { Ears } from "./ears.js";
 import { clamp, lerp } from "./num.js";
@@ -80,7 +81,7 @@ export function createBody(model: Model): Body {
   const ears = new Ears(bones, model);
   u.ears.value = ears.places;
   const springs = new Springs(bones);
-  const sparks = new Sparks(scene, u.glowC.value);
+  const air = new Air(bones, scene, group, u.glowC.value);
   const heart = new Heart(bones.chest!, model.bones.find(([name]) => name === "chest")![2][1], u.glowC.value);
   const magic = new Magic(scene);
 
@@ -89,7 +90,7 @@ export function createBody(model: Model): Body {
     camera,
     flash() {
       magic.flash = 1;
-      sparks.burst(magic.center);
+      air.burst(magic.center);
     },
     paint(look) {
       paint(u.glowC.value, look.glowColor);
@@ -137,7 +138,7 @@ export function createBody(model: Model): Body {
       u.face.value = clamp(p.eo + 0.2, 0.2, 1);
       u.time.value = t;
       magic.step(dt, m, bones.handL!.matrixWorld, bones.handR!.matrixWorld, look);
-      sparks.step(dt, m, group.matrixWorld, look);
+      air.step(dt, m, group.matrixWorld, look, magic.amount);
       u.mag.value = magic.amount * (0.75 + 0.5 * magic.flash) * Math.min(1.3, look.glow);
       u.magC.value.copy(magic.color);
     },
@@ -151,7 +152,7 @@ export function createBody(model: Model): Body {
       camera.fov = (Math.atan(height / perUnit / 2 / DISTANCE) * 360) / Math.PI;
       camera.updateProjectionMatrix();
       const px = perUnit * DOT_SCALE;
-      sparks.setPx(px);
+      air.setPx(px);
       magic.setPx(Math.max(px, dpr * 0.62));
     },
     dispose() {
@@ -165,7 +166,7 @@ export function createBody(model: Model): Body {
         e.mesh.material.dispose();
       }
       heart.dispose();
-      sparks.dispose();
+      air.dispose();
       magic.dispose();
     },
   };

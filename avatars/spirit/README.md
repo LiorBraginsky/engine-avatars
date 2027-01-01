@@ -81,7 +81,7 @@ shows half of him. Resolution is capped at 2x, as the orb's.
 
 ## Looks
 
-Defaults are in `looks.ts`, and `tune({...})` changes them live: eye, glow and body colour, sparkle (the golden motes around him, 0 turns them off), `heartHeight` (the light in his chest, 0 belly to 1 neck), translucency, head and eye
+Defaults are in `looks.ts`, and `tune({...})` changes them live: eye, glow and body colour, `magic` (the streams of light and dust around him), `fireflies` (1 is three of them) and `butterflies` (1 is two, which come and go), each 0 to 2 with 0 turning it off, `heartHeight` (the light in his chest, 0 belly to 1 neck), translucency, head and eye
 size, cape softness, speed, size and colours of the figures.
 
 ## Files and weight
@@ -92,7 +92,8 @@ size, cape softness, speed, size and colours of the figures.
 | `motion.ts`, `acts.ts` | State, flight, edge and voice become a pose. Acts give goals, springs carry the body there |
 | `body.ts`, `springs.ts`, `glsl.ts` | Skeleton, cloth that trails, shaders |
 | `ears.ts` | Muted: palms follow the head and rest on the hood |
-| `light.ts`, `figures.ts` | Sparks and the figures |
+| `air.ts`, `airglsl.ts` | Streams, dust, fireflies and butterflies around him |
+| `light.ts`, `figures.ts` | The light in his chest and the figures |
 | `data.ts`, `model/` | The model: mesh 1.70 MB, texture 0.28 MB |
 | `stills/` | Fallback pictures, 448 px, with the room of the canvas around him |
 

@@ -3,7 +3,7 @@ import {
   OneMinusSrcAlphaFactor, PlaneGeometry, Points, Quaternion, type Scene, ShaderMaterial, Vector3,
 } from "three";
 import { FIGURES } from "./figures.js";
-import { DOT_VERTEX, DUSK_FRAGMENT, DUSK_VERTEX, FIGURE_FRAGMENT, HEART_FRAGMENT, HEART_VERTEX, SPARK_FRAGMENT, SPARK_VERTEX } from "./glsl.js";
+import { DOT_VERTEX, DUSK_FRAGMENT, DUSK_VERTEX, FIGURE_FRAGMENT, HEART_FRAGMENT, HEART_VERTEX } from "./glsl.js";
 import type { Motion } from "./motion.js";
 import { chase, clamp, lerp, TAU } from "./num.js";
 import type { Tuning } from "./types.js";
@@ -16,7 +16,7 @@ export const GLOW = {
 
 export const paint = (to: Color, hex: string): Color => to.set(hex).convertLinearToSRGB();
 
-class Dots {
+export class Dots {
   readonly at: Float32Array;
   readonly look: Float32Array;
   readonly points: Points<BufferGeometry, ShaderMaterial>;
@@ -65,96 +65,6 @@ export class Heart {
   dispose(): void {
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();
-  }
-}
-
-interface Spark {
-  age: number;
-  life: number;
-  size: number;
-  readonly p: Vector3;
-  readonly v: Vector3;
-}
-
-const SPARKS = 38;
-const MOTES = 26;
-const SPARKLE = 2;
-const IDEAS = [{ pace: 1.3, phase: 6, size: 15 }, { pace: -1, phase: 7, size: 9 }] as const;
-
-export class Sparks {
-  private readonly dots: Dots;
-  private readonly all: Spark[] = Array.from({ length: SPARKS }, () => ({ age: 9, life: 0, size: 1, p: new Vector3(), v: new Vector3() }));
-  private debt = 0;
-  private ideas = 0;
-  private readonly v = new Vector3();
-
-  constructor(scene: Scene, color: Color) {
-    this.dots = new Dots(SPARKS + IDEAS.length + MOTES, SPARK_VERTEX, SPARK_FRAGMENT, color, 4, true);
-    scene.add(this.dots.points);
-  }
-  setPx(px: number): void {
-    this.dots.points.material.uniforms.px!.value = px;
-  }
-  private free(): Spark | undefined {
-    return this.all.find((s) => s.age >= s.life);
-  }
-  burst(from: Vector3): void {
-    for (let i = 0; i < 18; i++) {
-      const s = this.free();
-      if (!s) return;
-      const a = (i / 18) * TAU + Math.random() * 0.3;
-      const speed = 0.16 + Math.random() * 0.2;
-      s.age = 0;
-      s.life = 0.5 + Math.random() * 0.6;
-      s.size = 4 + Math.random() * 6;
-      s.p.copy(from);
-      s.v.set(cos(a) * speed, sin(a) * speed, 0.05);
-    }
-  }
-  step(dt: number, m: Motion, body: Matrix4, look: Tuning): void {
-    const glow = SPARKLE * look.sparkle;
-    this.dots.points.material.uniforms.time!.value = m.t;
-    const settled = m.flying < 0.2;
-    const rate = m.state === "working" && settled ? 7 : m.state === "speaking" ? 6 + m.voice * 20 : m.state === "thinking" ? 2.5 : 2;
-    this.debt += dt * (rate + m.flying * 22);
-    while (this.debt > 1) {
-      this.debt--;
-      const s = this.free();
-      if (!s) continue;
-      s.age = 0;
-      s.life = 1 + Math.random() * 1.5;
-      s.size = 5 + Math.random() * 8;
-      const around = Math.random() * TAU;
-      s.p.set(0.23 * cos(around), -0.35 + Math.random() * 0.6, 0.27 * sin(around)).applyMatrix4(body);
-      s.v.set((Math.random() - 0.5) * 0.07, 0.05 + Math.random() * 0.08, 0);
-    }
-    this.all.forEach((s, i) => {
-      s.age += dt;
-      s.p.addScaledVector(s.v, dt);
-      s.p.x += (0.05 * sin(m.t * 2 + i) - m.vx * 1.1) * dt;
-      const on = s.age < s.life;
-      this.dots.set(i, s.p.x, s.p.y, s.p.z, on ? s.size : 0, on ? sin((Math.PI * s.age) / s.life) * 0.9 * glow : 0);
-    });
-    this.ideas += ((m.state === "thinking" && settled ? 1 : 0) - this.ideas) * chase(4, dt);
-    const near = this.v.set(0.2, 0.2, 0.16).applyMatrix4(body);
-    IDEAS.forEach(({ pace, phase, size }, i) => {
-      const a = m.t * pace + phase;
-      this.dots.set(SPARKS + i, near.x + 0.07 * cos(a), near.y + 0.05 * sin(a * 1.3), near.z, size, this.ideas * (0.75 + 0.25 * sin(m.t * 3)));
-    });
-    for (let i = 0; i < MOTES; i++) {
-      const own = (i * 0.618) % 1;
-      const a = i * 2.4 + m.t * (0.16 + 0.2 * own) * (i % 2 ? 1 : -1);
-      const wide = 0.2 + 0.13 * ((i * 0.377) % 1);
-      const y = -0.42 + 0.84 * ((own + m.t * 0.012 * (1 + own)) % 1);
-      near.set(-0.01 + wide * cos(a), y + 0.02 * sin(m.t * 0.8 + i), wide * 1.1 * sin(a)).applyMatrix4(body);
-      const ends = clamp((0.42 - Math.abs(y)) * 9);
-      const twinkle = (0.5 + 0.5 * sin(m.t * (1.1 + 1.7 * own) + i * 1.9)) ** 2;
-      this.dots.set(SPARKS + IDEAS.length + i, near.x, near.y, near.z, 6 + 8 * own * own + 3 * twinkle, ends * (0.16 + 0.84 * twinkle) * glow);
-    }
-    this.dots.upload();
-  }
-  dispose(): void {
-    this.dots.dispose();
   }
 }
 
