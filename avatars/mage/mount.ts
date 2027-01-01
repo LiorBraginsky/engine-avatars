@@ -33,6 +33,7 @@ export const mountAvatar: MountMage = (canvas, opts = {}) => {
   let inView = true;
   let last = performance.now();
   let detachedAt: number | undefined;
+  let shown = "";
   let frame = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -100,11 +101,15 @@ export const mountAvatar: MountMage = (canvas, opts = {}) => {
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
+      shown = "";
     }
     const { mirrored, middle } = motion.draw();
+    const scale = Math.max(1, Math.round((Math.min(w, h) * BODY_PART * look.size) / BODY));
+    const framing = [w, h, mirrored, middle, scale].join();
+    if (framing === shown && pixels.every((c, i) => c === buf[i])) return;
+    shown = framing;
     pixels.set(buf);
     ink!.putImageData(image, 0, 0);
-    const scale = Math.max(1, Math.round((Math.min(w, h) * BODY_PART * look.size) / BODY));
     const side = mirrored ? -scale : scale;
     ctx!.setTransform(1, 0, 0, 1, 0, 0);
     ctx!.clearRect(0, 0, w, h);
@@ -126,6 +131,7 @@ export const mountAvatar: MountMage = (canvas, opts = {}) => {
       last = now;
     }
     if (reduced) motion.settle();
+    shown = "";
     if (sized()) draw();
     ask();
   }

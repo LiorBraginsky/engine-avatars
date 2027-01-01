@@ -300,11 +300,11 @@ export function idle(f: number, hand: Hand, { blink = false, n = 99, look = "" }
   pile();
   put("idleL", sw, e - (sw < -1 ? 1 : 0));
   put("idleR", sw2, e);
-  const warp: Shift = (x, y) => {
-    const k = hat(lag - b0 + (nod > 1 ? 1 : 0), 0, 0)(x + 4, y);
-    return y < 88 ? [0, h - e + k[1]] : y < 91 ? [0, Math.round((h - e) / 2)] : [0, 0];
-  };
-  put("idle", 0, e, { warp });
+  const follow = hat(lag - b0 + (nod > 1 ? 1 : 0), 0, 0),
+    head = h - e,
+    neck = [0, Math.round(head / 2)] as const;
+  const warp: Shift = (x, y) => (y < 88 ? [0, head + (follow?.(x + 4, y)[1] ?? 0)] : y < 91 ? neck : [0, 0]);
+  put("idle", 0, e, { warp: head === 0 && !follow ? undefined : warp });
   const face = doze ? (c < 196 ? "half" : "blink") : blink ? "blink" : look !== "" ? look : s > 88 && s < 108 ? "left" : "";
   if (face !== "" && face !== "front") put("idle_" + face, 0, h);
   if (doze && c > 200)

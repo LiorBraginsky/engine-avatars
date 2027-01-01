@@ -101,36 +101,39 @@ interface Put {
 }
 export function put(name: string, dx = 0, dy = 0, { map, warp, maxX = 999, minX = -99 }: Put = {}): void {
   const p = PARTS.get(name)!;
-  for (let y = -4; y < p.h + 4; y++)
-    for (let x = -4; x < p.w + 4; x++) {
+  const pad = warp ? 4 : 0;
+  const lights = map === LIT && name.startsWith("h");
+  for (let y = -pad; y < p.h + pad; y++)
+    for (let x = -pad; x < p.w + pad; x++) {
+      const X = x + p.x,
+        Y = y + p.y;
       let sx = x,
         sy = y;
       if (warp) {
-        const s = warp(x + p.x, y + p.y);
+        const s = warp(X, Y);
         sx -= Math.round(s[0]);
         sy -= Math.round(s[1]);
+        if (sx < 0 || sy < 0 || sx >= p.w || sy >= p.h) continue;
       }
-      if (sx < 0 || sy < 0 || sx >= p.w || sy >= p.h) continue;
       let c = p.px[sy * p.w + sx]!;
-      if (!c) continue;
-      c = map?.get(c) ?? c;
-      if (x + p.x > maxX || x + p.x < minX) continue;
-      if (map === LIT && name[0] === "h" && c === SHADE && x + p.x < 47 && y + p.y > 36) c = SHADE_LIT;
-      dot(x + p.x + dx, y + p.y + dy, c);
+      if (c === 0 || X > maxX || X < minX) continue;
+      if (map) c = map.get(c) ?? c;
+      if (lights && c === SHADE && X < 47 && Y > 36) c = SHADE_LIT;
+      dot(X + dx, Y + dy, c);
     }
 }
 const two = (v: number): number => Math.max(-2, Math.min(2, v));
-export const hat =
-  (curl: number, brimL: number, brimR: number): Shift =>
-  (x, y) => {
-    curl = two(curl);
-    brimL = two(brimL);
-    brimR = two(brimR);
-    if (y < 41 && x > 83) return [0, curl * (x > 91 ? 1 : 0.5)];
-    if (x < 40 && y < 62) return [0, brimL * (x < 30 ? 1 : 0.5)];
-    if (x > 88 && y > 44) return [0, brimR * (x > 97 ? 1 : 0.5)];
-    return [0, 0];
+const STAY = [0, 0] as const;
+export const hat = (curl: number, brimL: number, brimR: number): Shift | undefined => {
+  if (curl === 0 && brimL === 0 && brimR === 0) return undefined;
+  const [tip, tipNear, left, leftNear, right, rightNear] = [curl, brimL, brimR].flatMap((v) => [[0, two(v)] as const, [0, two(v) * 0.5] as const]);
+  return (x, y) => {
+    if (y < 41 && x > 83) return (x > 91 ? tip : tipNear)!;
+    if (x < 40 && y < 62) return (x < 30 ? left : leftNear)!;
+    if (x > 88 && y > 44) return (x > 97 ? right : rightNear)!;
+    return STAY;
   };
+};
 export const hem =
   (s: number): Shift =>
   (_x, y) => [y > 104 ? s : y > 98 ? s * 0.6 : y > 91 ? s * 0.3 : 0, 0];
